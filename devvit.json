@@ -21,26 +21,32 @@
   "menu": {
     "items": [
       {
-        "label": "Create a new post",
-        "description": "zygotformer",
+        "label": "Ensure today's puzzle post",
+        "description": "Create the daily post if it is missing",
         "location": "subreddit",
         "forUserType": "moderator",
-        "endpoint": "/internal/menu/post-create"
+        "endpoint": "/internal/menu/ensure-daily"
       },
       {
-        "label": "Example form",
-        "description": "Show a simple form",
+        "label": "Daily post status",
+        "description": "Show today's post state",
         "location": "subreddit",
         "forUserType": "moderator",
-        "endpoint": "/internal/menu/example-form"
+        "endpoint": "/internal/menu/daily-status"
       }
     ]
   },
-  "forms": {
-    "exampleForm": "/internal/form/example-submit"
-  },
   "triggers": {
-    "onAppInstall": "/internal/triggers/on-app-install"
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onAppUpgrade": "/internal/triggers/on-app-upgrade"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-maintenance": {
+        "cron": "*/30 * * * *",
+        "endpoint": "/internal/scheduler/daily"
+      }
+    }
   },
   "scripts": {
     "dev": "vite build --watch",

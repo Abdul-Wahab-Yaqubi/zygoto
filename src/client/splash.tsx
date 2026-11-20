@@ -1,6 +1,10 @@
 import './index.css';
+import { useEffect, useState } from 'react';
 import { requestExpandedMode } from '@devvit/web/client';
 import { createRoot } from 'react-dom/client';
+import type { InitResponse } from '../shared/api';
+import { formatDateLabel } from '../shared/daily';
+import { fetchInit } from './lib/requests';
 
 const Diagram = () => (
   <svg
@@ -43,10 +47,37 @@ const Diagram = () => (
   </svg>
 );
 
+type SplashState =
+  | { kind: 'loading' }
+  | { kind: 'error' }
+  | { kind: 'ready'; init: InitResponse };
+
 export const Splash = () => {
+  const [state, setState] = useState<SplashState>({ kind: 'loading' });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchInit(null, controller.signal).then((result) => {
+      if (result.kind === 'ok') setState({ kind: 'ready', init: result.value });
+      else if (result.message !== 'aborted') setState({ kind: 'error' });
+    });
+    return () => controller.abort();
+  }, []);
+
   const isLocal =
     window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1';
+
+  const init = state.kind === 'ready' ? state.init : null;
+  const meta =
+    init && init.date && init.dayNumber
+      ? `DAY ${init.dayNumber} · ${formatDateLabel(init.date).toUpperCase()}${
+          init.puzzle ? ` · ${init.puzzle.title.toUpperCase()}` : ''
+        }`
+      : 'THREE SHORT LESSONS · NO TIMER · UNDO ANYTIME';
+
+  const ctaLabel =
+    init && init.dayNumber ? `Play day ${init.dayNumber}` : 'Play today’s chamber';
 
   return (
     <main className="splash">
@@ -58,7 +89,7 @@ export const Splash = () => {
           </span>
           zygot former<span className="wordmark-dot">.</span>
         </span>
-        <span className="tag">RULE PROTOTYPE</span>
+        <span className="tag">DAILY LOGIC</span>
       </header>
 
       <div className="splash-content">
@@ -73,9 +104,10 @@ export const Splash = () => {
             Your glowing tail tip is a key that arrives three moves late. Open
             the membranes ahead, then dock head and tip at the egg.
           </p>
+
           {isLocal ? (
             <a className="primary" href="./game.html">
-              Play the rule demo <span aria-hidden="true">→</span>
+              {ctaLabel} <span aria-hidden="true">→</span>
             </a>
           ) : (
             <button
@@ -84,12 +116,19 @@ export const Splash = () => {
                 void requestExpandedMode(event.nativeEvent, 'game')
               }
             >
-              Play the rule demo <span aria-hidden="true">→</span>
+              {ctaLabel} <span aria-hidden="true">→</span>
             </button>
           )}
-          <span className="caption">
-            THREE SHORT LESSONS · NO TIMER · UNDO ANYTIME
-          </span>
+
+          <span className="caption">{meta}</span>
+          {init && init.streak > 0 ? (
+            <span className="caption splash-streak">
+              {init.streak}-day streak
+            </span>
+          ) : null}
+          {init && !init.signedIn ? (
+            <span className="caption">Free to play · sign in to save</span>
+          ) : null}
         </div>
         <div className="splash-art" aria-hidden="true">
           <Diagram />
@@ -100,8 +139,8 @@ export const Splash = () => {
       </div>
 
       <footer className="footer splash-footer">
-        <span>GRAYSCALE RULE PROTOTYPE</span>
-        <span>NOT FINAL ART</span>
+        <span>ONE NEW CHAMBER EACH DAY</span>
+        <span>NO TIMER · NO LIVES</span>
       </footer>
     </main>
   );

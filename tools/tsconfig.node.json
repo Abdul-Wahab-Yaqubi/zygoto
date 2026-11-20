@@ -9,7 +9,8 @@
   "include": [
     "../tests/**/*",
     "../tools/validate-puzzles.ts",
-    "../src/shared/**/*"
+    "../src/shared/**/*",
+    "../src/server/content/**/*"
   ],
   "exclude": []
 }

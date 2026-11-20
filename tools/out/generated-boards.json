@@ -1,0 +1,4801 @@
+{
+  "attempts": 102432,
+  "boards": [
+    {
+      "puzzle": {
+        "id": "daily-1",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 5,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 0
+          }
+        ],
+        "body": [
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 3,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 2,
+              "y": 0
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 4,
+              "y": 2
+            },
+            "b": {
+              "x": 5,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 3,
+              "y": 2
+            },
+            "b": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 5,
+            "y": 1
+          },
+          "dock": {
+            "x": 4,
+            "y": 3
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "2 membranes",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 9,
+      "route": [
+        "Right",
+        "Down",
+        "Right",
+        "Down",
+        "Down",
+        "Right",
+        "Up",
+        "Right",
+        "Up"
+      ],
+      "states": 147,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-2",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 3
+          }
+        ],
+        "body": [
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 2,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 4,
+              "y": 3
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 1,
+              "y": 2
+            },
+            "b": {
+              "x": 0,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 2,
+              "y": 4
+            },
+            "b": {
+              "x": 1,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 4
+          },
+          "dock": {
+            "x": 1,
+            "y": 2
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 13,
+      "route": [
+        "Down",
+        "Down",
+        "Down",
+        "Right",
+        "Down",
+        "Left",
+        "Left",
+        "Left",
+        "Up",
+        "Up",
+        "Left",
+        "Down",
+        "Down"
+      ],
+      "states": 125,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-3",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 6,
+        "walls": [
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 5,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 4,
+              "y": 3
+            },
+            "b": {
+              "x": 4,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 5,
+            "y": 4
+          },
+          "dock": {
+            "x": 4,
+            "y": 2
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "1 membrane",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 13,
+      "route": [
+        "Up",
+        "Up",
+        "Right",
+        "Right",
+        "Down",
+        "Right",
+        "Right",
+        "Right",
+        "Down",
+        "Left",
+        "Down",
+        "Down",
+        "Right"
+      ],
+      "states": 253,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-4",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "body": [
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 3,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 3,
+              "y": 2
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 2,
+              "y": 2
+            },
+            "b": {
+              "x": 2,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 2,
+              "y": 0
+            },
+            "b": {
+              "x": 1,
+              "y": 0
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 0
+          },
+          "dock": {
+            "x": 2,
+            "y": 1
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "2 membranes",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 8,
+      "route": [
+        "Right",
+        "Up",
+        "Up",
+        "Left",
+        "Up",
+        "Up",
+        "Left",
+        "Left"
+      ],
+      "states": 77,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-5",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 1
+          }
+        ],
+        "body": [
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 1
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 3,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 3,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 3,
+              "y": 3
+            },
+            "b": {
+              "x": 4,
+              "y": 3
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 2,
+              "y": 3
+            },
+            "b": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 4,
+            "y": 4
+          },
+          "dock": {
+            "x": 2,
+            "y": 3
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "2 membranes",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 8,
+      "route": [
+        "Right",
+        "Down",
+        "Down",
+        "Left",
+        "Down",
+        "Right",
+        "Right",
+        "Down"
+      ],
+      "states": 31,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-6",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 1
+          }
+        ],
+        "body": [
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 3,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 2,
+              "y": 2
+            },
+            "b": {
+              "x": 3,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 3,
+              "y": 2
+            },
+            "b": {
+              "x": 3,
+              "y": 1
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 4,
+            "y": 1
+          },
+          "dock": {
+            "x": 3,
+            "y": 1
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "2 membranes",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 10,
+      "route": [
+        "Right",
+        "Right",
+        "Up",
+        "Left",
+        "Up",
+        "Right",
+        "Up",
+        "Up",
+        "Right",
+        "Down"
+      ],
+      "states": 75,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-7",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 1
+          }
+        ],
+        "body": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 3,
+              "y": 3
+            },
+            "b": {
+              "x": 3,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 4,
+            "y": 4
+          },
+          "dock": {
+            "x": 3,
+            "y": 2
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "1 membrane"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 10,
+      "route": [
+        "Up",
+        "Right",
+        "Right",
+        "Right",
+        "Down",
+        "Down",
+        "Left",
+        "Down",
+        "Down",
+        "Right"
+      ],
+      "states": 165,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-8",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 3
+          }
+        ],
+        "body": [
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 0,
+              "y": 4
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 3,
+              "y": 2
+            },
+            "b": {
+              "x": 3,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 3,
+              "y": 4
+            },
+            "b": {
+              "x": 4,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 4,
+            "y": 0
+          },
+          "dock": {
+            "x": 3,
+            "y": 2
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 15,
+      "route": [
+        "Down",
+        "Left",
+        "Down",
+        "Down",
+        "Down",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Up",
+        "Left",
+        "Up",
+        "Up",
+        "Right",
+        "Up"
+      ],
+      "states": 93,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-9",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 3
+          }
+        ],
+        "body": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 3,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 0,
+              "y": 0
+            },
+            "b": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 1,
+              "y": 2
+            },
+            "b": {
+              "x": 1,
+              "y": 3
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 3
+          },
+          "dock": {
+            "x": 2,
+            "y": 2
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 9,
+      "route": [
+        "Up",
+        "Left",
+        "Left",
+        "Down",
+        "Right",
+        "Down",
+        "Left",
+        "Down",
+        "Left"
+      ],
+      "states": 320,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-10",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 3
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 1,
+              "y": 3
+            },
+            "b": {
+              "x": 0,
+              "y": 3
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 4
+          },
+          "dock": {
+            "x": 2,
+            "y": 3
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "1 membrane",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 10,
+      "route": [
+        "Left",
+        "Down",
+        "Down",
+        "Right",
+        "Down",
+        "Left",
+        "Left",
+        "Left",
+        "Left",
+        "Down"
+      ],
+      "states": 256,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-11",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 1,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 4,
+              "y": 0
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 0,
+              "y": 2
+            },
+            "b": {
+              "x": 0,
+              "y": 3
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 1,
+              "y": 0
+            },
+            "b": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 1,
+            "y": 4
+          },
+          "dock": {
+            "x": 0,
+            "y": 2
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 9,
+      "route": [
+        "Up",
+        "Up",
+        "Left",
+        "Down",
+        "Left",
+        "Down",
+        "Down",
+        "Down",
+        "Right"
+      ],
+      "states": 191,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-12",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 3
+          }
+        ],
+        "body": [
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 4
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 1,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 0,
+              "y": 0
+            },
+            "b": {
+              "x": 1,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 3,
+              "y": 0
+            },
+            "b": {
+              "x": 3,
+              "y": 1
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 4,
+            "y": 0
+          },
+          "dock": {
+            "x": 3,
+            "y": 0
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 10,
+      "route": [
+        "Up",
+        "Left",
+        "Up",
+        "Up",
+        "Right",
+        "Right",
+        "Right",
+        "Down",
+        "Right",
+        "Up"
+      ],
+      "states": 126,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-13",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 4
+          }
+        ],
+        "body": [
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 1
+          },
+          {
+            "x": 5,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 2,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 3,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 1,
+              "y": 1
+            },
+            "b": {
+              "x": 1,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 1,
+              "y": 0
+            },
+            "b": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 2
+          },
+          "dock": {
+            "x": 1,
+            "y": 0
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 8,
+      "route": [
+        "Left",
+        "Down",
+        "Left",
+        "Up",
+        "Left",
+        "Down",
+        "Down",
+        "Left"
+      ],
+      "states": 158,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-14",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 2,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 4,
+              "y": 3
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 1,
+              "y": 0
+            },
+            "b": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 2,
+              "y": 2
+            },
+            "b": {
+              "x": 1,
+              "y": 2
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 1
+          },
+          "dock": {
+            "x": 1,
+            "y": 1
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 10,
+      "route": [
+        "Right",
+        "Up",
+        "Up",
+        "Left",
+        "Left",
+        "Left",
+        "Up",
+        "Up",
+        "Left",
+        "Down"
+      ],
+      "states": 148,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-15",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 2,
+              "y": 3
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 3,
+              "y": 1
+            },
+            "b": {
+              "x": 3,
+              "y": 0
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 4,
+            "y": 0
+          },
+          "dock": {
+            "x": 2,
+            "y": 1
+          }
+        },
+        "difficulty": "easy",
+        "tags": [
+          "1 membrane",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 8,
+      "route": [
+        "Right",
+        "Up",
+        "Right",
+        "Up",
+        "Up",
+        "Right",
+        "Up",
+        "Right"
+      ],
+      "states": 86,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-16",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ],
+        "body": [
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 2,
+              "y": 3
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 4,
+              "y": 1
+            },
+            "b": {
+              "x": 4,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 3,
+              "y": 3
+            },
+            "b": {
+              "x": 3,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 3,
+            "y": 0
+          },
+          "dock": {
+            "x": 4,
+            "y": 2
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 13,
+      "route": [
+        "Down",
+        "Right",
+        "Right",
+        "Up",
+        "Right",
+        "Down",
+        "Down",
+        "Right",
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Left"
+      ],
+      "states": 144,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-17",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 3
+          }
+        ],
+        "body": [
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 1,
+              "y": 3
+            },
+            "b": {
+              "x": 0,
+              "y": 3
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 4
+          },
+          "dock": {
+            "x": 1,
+            "y": 2
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "1 membrane"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 11,
+      "route": [
+        "Up",
+        "Left",
+        "Left",
+        "Left",
+        "Left",
+        "Down",
+        "Right",
+        "Down",
+        "Down",
+        "Left",
+        "Down"
+      ],
+      "states": 183,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-18",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 2,
+              "y": 1
+            },
+            "b": {
+              "x": 2,
+              "y": 0
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 1
+          },
+          "dock": {
+            "x": 2,
+            "y": 0
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "1 membrane"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 11,
+      "route": [
+        "Right",
+        "Up",
+        "Right",
+        "Right",
+        "Up",
+        "Left",
+        "Up",
+        "Up",
+        "Left",
+        "Left",
+        "Down"
+      ],
+      "states": 256,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-19",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 6,
+        "walls": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 5
+          }
+        ],
+        "body": [
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 0,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 2,
+              "y": 0
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 1,
+              "y": 0
+            },
+            "b": {
+              "x": 2,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 4,
+              "y": 1
+            },
+            "b": {
+              "x": 4,
+              "y": 0
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 5,
+            "y": 0
+          },
+          "dock": {
+            "x": 3,
+            "y": 1
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 11,
+      "route": [
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Right",
+        "Right",
+        "Down",
+        "Right",
+        "Right",
+        "Up",
+        "Right"
+      ],
+      "states": 346,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-20",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 4,
+              "y": 0
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 1,
+              "y": 4
+            },
+            "b": {
+              "x": 0,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 4,
+              "y": 3
+            },
+            "b": {
+              "x": 4,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 3
+          },
+          "dock": {
+            "x": 2,
+            "y": 4
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 13,
+      "route": [
+        "Up",
+        "Up",
+        "Right",
+        "Right",
+        "Down",
+        "Down",
+        "Down",
+        "Down",
+        "Left",
+        "Left",
+        "Left",
+        "Left",
+        "Up"
+      ],
+      "states": 287,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-21",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 1
+          }
+        ],
+        "body": [
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 3,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 1,
+              "y": 0
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 4,
+              "y": 3
+            },
+            "b": {
+              "x": 4,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 3,
+              "y": 1
+            },
+            "b": {
+              "x": 4,
+              "y": 1
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 5,
+            "y": 4
+          },
+          "dock": {
+            "x": 4,
+            "y": 2
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 13,
+      "route": [
+        "Left",
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Right",
+        "Down",
+        "Right",
+        "Right",
+        "Down",
+        "Down",
+        "Down",
+        "Right"
+      ],
+      "states": 208,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-22",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 0
+          }
+        ],
+        "body": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 4,
+              "y": 3
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 3,
+              "y": 2
+            },
+            "b": {
+              "x": 3,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 3,
+              "y": 1
+            },
+            "b": {
+              "x": 4,
+              "y": 1
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 4,
+            "y": 0
+          },
+          "dock": {
+            "x": 3,
+            "y": 2
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 12,
+      "route": [
+        "Down",
+        "Down",
+        "Down",
+        "Right",
+        "Right",
+        "Right",
+        "Up",
+        "Left",
+        "Up",
+        "Up",
+        "Right",
+        "Up"
+      ],
+      "states": 307,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-23",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 6,
+        "walls": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ],
+        "body": [
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 3,
+              "y": 5
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 3,
+              "y": 2
+            },
+            "b": {
+              "x": 3,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 4,
+              "y": 3
+            },
+            "b": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 4,
+            "y": 0
+          },
+          "dock": {
+            "x": 3,
+            "y": 2
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 11,
+      "route": [
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Up",
+        "Up",
+        "Left",
+        "Up",
+        "Up",
+        "Right",
+        "Up"
+      ],
+      "states": 76,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-24",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 6,
+        "walls": [
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 5,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 0
+          }
+        ],
+        "body": [
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 5
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 2,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 4,
+              "y": 1
+            },
+            "b": {
+              "x": 4,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 3,
+              "y": 2
+            },
+            "b": {
+              "x": 3,
+              "y": 1
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 5,
+            "y": 2
+          },
+          "dock": {
+            "x": 4,
+            "y": 0
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 12,
+      "route": [
+        "Up",
+        "Up",
+        "Right",
+        "Down",
+        "Right",
+        "Right",
+        "Up",
+        "Right",
+        "Up",
+        "Right",
+        "Down",
+        "Down"
+      ],
+      "states": 270,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-25",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 3
+          }
+        ],
+        "body": [
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 3,
+              "y": 2
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 2,
+              "y": 4
+            },
+            "b": {
+              "x": 3,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 4,
+            "y": 4
+          },
+          "dock": {
+            "x": 2,
+            "y": 3
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "1 membrane"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 11,
+      "route": [
+        "Up",
+        "Up",
+        "Up",
+        "Right",
+        "Right",
+        "Down",
+        "Left",
+        "Down",
+        "Down",
+        "Right",
+        "Right"
+      ],
+      "states": 286,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-26",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 4
+          },
+          {
+            "x": 5,
+            "y": 4
+          },
+          {
+            "x": 5,
+            "y": 3
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 1,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 3,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 1,
+              "y": 3
+            },
+            "b": {
+              "x": 1,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 2,
+              "y": 1
+            },
+            "b": {
+              "x": 2,
+              "y": 0
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 4
+          },
+          "dock": {
+            "x": 1,
+            "y": 2
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 11,
+      "route": [
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Left",
+        "Left",
+        "Down",
+        "Down",
+        "Down",
+        "Down",
+        "Left"
+      ],
+      "states": 312,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-27",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 5,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 4
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 5,
+              "y": 2
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 2,
+              "y": 3
+            },
+            "b": {
+              "x": 1,
+              "y": 3
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 4,
+              "y": 2
+            },
+            "b": {
+              "x": 3,
+              "y": 2
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 1,
+            "y": 4
+          },
+          "dock": {
+            "x": 2,
+            "y": 2
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 13,
+      "route": [
+        "Up",
+        "Up",
+        "Up",
+        "Left",
+        "Left",
+        "Left",
+        "Left",
+        "Down",
+        "Right",
+        "Down",
+        "Down",
+        "Left",
+        "Down"
+      ],
+      "states": 199,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-28",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 1
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 3,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 3,
+              "y": 4
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 4,
+              "y": 0
+            },
+            "b": {
+              "x": 4,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 2,
+              "y": 4
+            },
+            "b": {
+              "x": 1,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 3
+          },
+          "dock": {
+            "x": 2,
+            "y": 4
+          }
+        },
+        "difficulty": "medium",
+        "tags": [
+          "2 membranes"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 13,
+      "route": [
+        "Down",
+        "Right",
+        "Down",
+        "Right",
+        "Down",
+        "Down",
+        "Right",
+        "Up",
+        "Left",
+        "Down",
+        "Left",
+        "Left",
+        "Up"
+      ],
+      "states": 283,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-29",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 5,
+            "y": 4
+          },
+          {
+            "x": 5,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 1
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 3,
+              "y": 0
+            },
+            "b": {
+              "x": 2,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 0,
+              "y": 4
+            },
+            "b": {
+              "x": 1,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 1,
+            "y": 2
+          },
+          "dock": {
+            "x": 0,
+            "y": 4
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "2 membranes",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 16,
+      "route": [
+        "Left",
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Left",
+        "Left",
+        "Left",
+        "Left",
+        "Down",
+        "Down",
+        "Down",
+        "Down",
+        "Right",
+        "Up",
+        "Up"
+      ],
+      "states": 166,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-30",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 0
+          }
+        ],
+        "body": [
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 2,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 3,
+              "y": 3
+            },
+            "b": {
+              "x": 3,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 2,
+              "y": 1
+            },
+            "b": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 4,
+            "y": 0
+          },
+          "dock": {
+            "x": 5,
+            "y": 2
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "2 membranes",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 16,
+      "route": [
+        "Up",
+        "Right",
+        "Up",
+        "Right",
+        "Down",
+        "Down",
+        "Down",
+        "Right",
+        "Down",
+        "Right",
+        "Right",
+        "Up",
+        "Up",
+        "Up",
+        "Up",
+        "Left"
+      ],
+      "states": 166,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-31",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 6,
+        "walls": [
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "body": [
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 5
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 0,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 2,
+              "y": 4
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 2,
+              "y": 3
+            },
+            "b": {
+              "x": 2,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 1,
+              "y": 2
+            },
+            "b": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 2,
+            "y": 0
+          },
+          "dock": {
+            "x": 0,
+            "y": 1
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "2 membranes",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 16,
+      "route": [
+        "Left",
+        "Down",
+        "Left",
+        "Down",
+        "Left",
+        "Up",
+        "Right",
+        "Right",
+        "Up",
+        "Up",
+        "Left",
+        "Up",
+        "Left",
+        "Up",
+        "Right",
+        "Right"
+      ],
+      "states": 154,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-32",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 0
+          }
+        ],
+        "body": [
+          {
+            "x": 4,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 3,
+              "y": 2
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 3,
+              "y": 2
+            },
+            "b": {
+              "x": 2,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 1,
+              "y": 3
+            },
+            "b": {
+              "x": 1,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 1
+          },
+          "dock": {
+            "x": 0,
+            "y": 4
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "2 membranes",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 17,
+      "route": [
+        "Up",
+        "Up",
+        "Up",
+        "Right",
+        "Up",
+        "Left",
+        "Down",
+        "Down",
+        "Left",
+        "Left",
+        "Left",
+        "Down",
+        "Down",
+        "Left",
+        "Up",
+        "Up",
+        "Up"
+      ],
+      "states": 166,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-33",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 3
+          }
+        ],
+        "body": [
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 1,
+              "y": 2
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 1,
+              "y": 2
+            },
+            "b": {
+              "x": 2,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 4,
+              "y": 2
+            },
+            "b": {
+              "x": 4,
+              "y": 3
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 1,
+            "y": 4
+          },
+          "dock": {
+            "x": 4,
+            "y": 4
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "2 membranes",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 16,
+      "route": [
+        "Up",
+        "Left",
+        "Left",
+        "Left",
+        "Left",
+        "Down",
+        "Down",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Down",
+        "Down",
+        "Left",
+        "Left",
+        "Left"
+      ],
+      "states": 186,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-34",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 4
+          }
+        ],
+        "body": [
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 5,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 3,
+              "y": 3
+            },
+            "b": {
+              "x": 3,
+              "y": 4
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 2,
+              "y": 3
+            },
+            "b": {
+              "x": 1,
+              "y": 3
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 3
+          },
+          "dock": {
+            "x": 2,
+            "y": 4
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "2 membranes",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 16,
+      "route": [
+        "Right",
+        "Down",
+        "Right",
+        "Right",
+        "Down",
+        "Down",
+        "Down",
+        "Right",
+        "Up",
+        "Left",
+        "Left",
+        "Down",
+        "Left",
+        "Up",
+        "Left",
+        "Left"
+      ],
+      "states": 222,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-35",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 6,
+        "walls": [
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          }
+        ],
+        "body": [
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 1,
+              "y": 3
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 0,
+              "y": 5
+            },
+            "b": {
+              "x": 1,
+              "y": 5
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 1,
+              "y": 2
+            },
+            "b": {
+              "x": 1,
+              "y": 3
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 2,
+            "y": 4
+          },
+          "dock": {
+            "x": 0,
+            "y": 5
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "2 membranes",
+          "long route"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 17,
+      "route": [
+        "Down",
+        "Down",
+        "Right",
+        "Right",
+        "Right",
+        "Down",
+        "Left",
+        "Up",
+        "Left",
+        "Left",
+        "Down",
+        "Left",
+        "Down",
+        "Down",
+        "Right",
+        "Up",
+        "Right"
+      ],
+      "states": 226,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-36",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 5,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 5,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 1
+          }
+        ],
+        "body": [
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 0
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 1,
+              "y": 4
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 5,
+              "y": 2
+            },
+            "b": {
+              "x": 4,
+              "y": 2
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 0,
+              "y": 2
+            },
+            "b": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 3,
+            "y": 1
+          },
+          "dock": {
+            "x": 5,
+            "y": 2
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "2 membranes",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 16,
+      "route": [
+        "Left",
+        "Up",
+        "Left",
+        "Up",
+        "Up",
+        "Up",
+        "Right",
+        "Right",
+        "Right",
+        "Right",
+        "Down",
+        "Right",
+        "Down",
+        "Left",
+        "Up",
+        "Left"
+      ],
+      "states": 87,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-37",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 6,
+        "walls": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 0
+          }
+        ],
+        "body": [
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 4
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 3,
+              "y": 5
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 1,
+              "y": 2
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 2,
+              "y": 3
+            },
+            "b": {
+              "x": 1,
+              "y": 3
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 1,
+              "y": 1
+            },
+            "b": {
+              "x": 2,
+              "y": 1
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 0
+          },
+          "dock": {
+            "x": 2,
+            "y": 1
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "2 membranes",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 17,
+      "route": [
+        "Right",
+        "Down",
+        "Left",
+        "Down",
+        "Down",
+        "Left",
+        "Up",
+        "Up",
+        "Left",
+        "Up",
+        "Left",
+        "Up",
+        "Right",
+        "Right",
+        "Up",
+        "Left",
+        "Left"
+      ],
+      "states": 294,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-38",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 4
+          }
+        ],
+        "body": [
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 4,
+              "y": 4
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 2,
+              "y": 3
+            },
+            "b": {
+              "x": 1,
+              "y": 3
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 0,
+            "y": 3
+          },
+          "dock": {
+            "x": 1,
+            "y": 3
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "1 membrane",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 16,
+      "route": [
+        "Down",
+        "Right",
+        "Right",
+        "Down",
+        "Down",
+        "Right",
+        "Right",
+        "Down",
+        "Left",
+        "Up",
+        "Left",
+        "Left",
+        "Left",
+        "Down",
+        "Left",
+        "Up"
+      ],
+      "states": 262,
+      "membraneCrossings": 1
+    },
+    {
+      "puzzle": {
+        "id": "daily-39",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 6,
+        "walls": [
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 5
+          }
+        ],
+        "body": [
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 4,
+            "y": 5
+          },
+          {
+            "x": 4,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 4
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 1,
+              "y": 3
+            }
+          },
+          {
+            "marker": "B",
+            "cell": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 0,
+              "y": 1
+            },
+            "b": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          {
+            "marker": "B",
+            "a": {
+              "x": 2,
+              "y": 2
+            },
+            "b": {
+              "x": 3,
+              "y": 2
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 2,
+            "y": 0
+          },
+          "dock": {
+            "x": 4,
+            "y": 1
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "2 membranes",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 16,
+      "route": [
+        "Up",
+        "Left",
+        "Left",
+        "Up",
+        "Up",
+        "Left",
+        "Up",
+        "Right",
+        "Down",
+        "Right",
+        "Right",
+        "Up",
+        "Right",
+        "Up",
+        "Left",
+        "Left"
+      ],
+      "states": 136,
+      "membraneCrossings": 2
+    },
+    {
+      "puzzle": {
+        "id": "daily-40",
+        "title": "Untitled chamber",
+        "objective": "Reach the egg with the tail tip on the dock.",
+        "lesson": "Daily chamber",
+        "width": 5,
+        "height": 6,
+        "walls": [
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ],
+        "body": [
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          }
+        ],
+        "receptors": [
+          {
+            "marker": "A",
+            "cell": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ],
+        "membranes": [
+          {
+            "marker": "A",
+            "a": {
+              "x": 1,
+              "y": 3
+            },
+            "b": {
+              "x": 1,
+              "y": 4
+            }
+          }
+        ],
+        "goal": {
+          "kind": "fusion",
+          "egg": {
+            "x": 3,
+            "y": 4
+          },
+          "dock": {
+            "x": 4,
+            "y": 4
+          }
+        },
+        "difficulty": "hard",
+        "tags": [
+          "1 membrane",
+          "long route",
+          "tight corners"
+        ],
+        "rulesVersion": 1
+      },
+      "shortest": 18,
+      "route": [
+        "Up",
+        "Left",
+        "Left",
+        "Left",
+        "Left",
+        "Down",
+        "Down",
+        "Right",
+        "Down",
+        "Down",
+        "Down",
+        "Right",
+        "Right",
+        "Right",
+        "Up",
+        "Up",
+        "Left",
+        "Down"
+      ],
+      "states": 153,
+      "membraneCrossings": 1
+    }
+  ]
+}

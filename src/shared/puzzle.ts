@@ -35,6 +35,15 @@ export type Puzzle = {
   goal: Goal;
 };
 
+export type Difficulty = 'easy' | 'medium' | 'hard';
+
+/** A published chamber: puzzle data plus its editorial metadata. */
+export type ContentPuzzle = Puzzle & {
+  difficulty: Difficulty;
+  tags: readonly string[];
+  rulesVersion: number;
+};
+
 export type BlockReason =
   | { kind: 'out-of-bounds' }
   | { kind: 'wall' }
@@ -51,6 +60,9 @@ export type RouteResult =
   | { kind: 'won'; body: Body; length: number }
   | { kind: 'incomplete'; body: Body; length: number }
   | { kind: 'blocked'; body: Body; length: number; reason: BlockReason };
+
+export const RULES_VERSION = 1;
+export const CONTENT_VERSION = 1;
 
 export const DIRECTIONS: readonly Direction[] = ['up', 'left', 'down', 'right'];
 

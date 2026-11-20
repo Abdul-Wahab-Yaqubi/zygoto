@@ -1,0 +1,224 @@
+/**
+ * Turns the generator's offline selection into the server-side content
+ * manifest. Run after tools/generate-puzzles.ts:
+ *
+ *   node --experimental-strip-types tools/build-content.ts
+ *
+ * The manifest is server-only. It pins each date to one immutable board and a
+ * content hash so a later generator run cannot silently rewrite released days.
+ */
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import type { ContentPuzzle, Difficulty } from '../src/shared/puzzle.ts';
+
+type GeneratedBoard = {
+  puzzle: Omit<ContentPuzzle, 'id' | 'title' | 'objective' | 'lesson'>;
+  shortest: number;
+  route: string[];
+  states: number;
+  membraneCrossings: number;
+};
+
+type GeneratedFile = { attempts: number; boards: GeneratedBoard[] };
+
+const generated = JSON.parse(
+  readFileSync('tools/out/generated-boards.json', 'utf8')
+) as GeneratedFile;
+
+/** Easy-develop-breathe-stretch rhythm for the first 30 published days. */
+const RHYTHM: readonly Difficulty[] = [
+  'easy',
+  'medium',
+  'easy',
+  'medium',
+  'hard',
+  'medium',
+  'easy',
+  'medium',
+  'easy',
+  'medium',
+  'hard',
+  'medium',
+  'easy',
+  'medium',
+  'hard',
+  'medium',
+  'easy',
+  'medium',
+  'hard',
+  'medium',
+  'easy',
+  'medium',
+  'hard',
+  'medium',
+  'easy',
+  'medium',
+  'hard',
+  'medium',
+  'easy',
+  'medium',
+];
+
+const DAILY_TITLES: readonly string[] = [
+  'First Light',
+  'The Long Way Round',
+  'Two Doors',
+  'Left Behind',
+  'Threading the Needle',
+  'Slow Key',
+  'Bend Before You Go',
+  'The Patient Tip',
+  'One Gate Open',
+  'Coil and Cross',
+  'The Second Receptor',
+  'Waiting Tail',
+  'Tight Corner',
+  'Crosswind',
+  'Double Lock',
+  'The Other Side',
+  'Hold the Line',
+  'Late Arrival',
+  'Both Keys',
+  'Switchback',
+  'Open, Then Leave',
+  'Narrow Passage',
+  'Three Moves Behind',
+  'The Far Dock',
+  'Quiet Approach',
+  'Turning Point',
+  'Two-Tone Gate',
+  'Thread the Gap',
+  'Last Receptor',
+  'Docking Sequence',
+];
+
+const PRACTICE_TITLES: readonly string[] = [
+  'Practice: Warm Turn',
+  'Practice: Short Cut',
+  'Practice: Two Steps',
+  'Practice: Long Tail',
+  'Practice: Corner Key',
+  'Practice: Final Dock',
+];
+
+const objectiveFor = (puzzle: { membranes: readonly unknown[] }): string => {
+  if (puzzle.membranes.length > 1) {
+    return 'Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.';
+  }
+  return 'Reach the egg with the tail tip on the dock. The membrane opens only while the tip waits on its receptor.';
+};
+
+const byDifficulty = new Map<Difficulty, GeneratedBoard[]>();
+for (const board of generated.boards) {
+  const bucket = byDifficulty.get(board.puzzle.difficulty) ?? [];
+  bucket.push(board);
+  byDifficulty.set(board.puzzle.difficulty, bucket);
+}
+for (const bucket of byDifficulty.values()) {
+  bucket.sort((left, right) => left.shortest - right.shortest);
+}
+
+const used = new Set<GeneratedBoard>();
+const take = (difficulty: Difficulty): GeneratedBoard => {
+  const bucket = byDifficulty.get(difficulty) ?? [];
+  const next = bucket.find((board) => !used.has(board));
+  if (!next) {
+    throw new Error(
+      `not enough ${difficulty} boards: regenerate with a longer GEN_MS`
+    );
+  }
+  used.add(next);
+  return next;
+};
+
+const shortestById = new Map<string, number>();
+
+const dailyBoards: ContentPuzzle[] = RHYTHM.map((difficulty, index) => {
+  const board = take(difficulty);
+  const title = DAILY_TITLES[index];
+  if (!title) throw new Error(`missing title for day ${index + 1}`);
+  const id = `daily-${String(index + 1).padStart(2, '0')}`;
+  shortestById.set(id, board.shortest);
+  return {
+    ...board.puzzle,
+    id,
+    title,
+    objective: objectiveFor(board.puzzle),
+    lesson: 'Daily chamber',
+  };
+});
+
+const leftovers = generated.boards.filter((board) => !used.has(board));
+const practiceBoards: ContentPuzzle[] = PRACTICE_TITLES.map((title, index) => {
+  const board = leftovers[index];
+  if (!board) throw new Error('not enough leftover boards for practice');
+  used.add(board);
+  return {
+    ...board.puzzle,
+    id: `practice-${index + 1}`,
+    title,
+    objective: objectiveFor(board.puzzle),
+    lesson: 'Practice chamber',
+  };
+});
+
+const hashBoard = (puzzle: ContentPuzzle): string =>
+  createHash('sha256')
+    .update(
+      JSON.stringify({
+        width: puzzle.width,
+        height: puzzle.height,
+        walls: puzzle.walls,
+        body: puzzle.body,
+        receptors: puzzle.receptors,
+        membranes: puzzle.membranes,
+        goal: puzzle.goal,
+      })
+    )
+    .digest('hex')
+    .slice(0, 16);
+
+const CONTENT_HASH = createHash('sha256')
+  .update(JSON.stringify([...dailyBoards, ...practiceBoards].map(hashBoard)))
+  .digest('hex')
+  .slice(0, 16);
+
+const body = `/**
+ * Approved chamber manifest. SERVER ONLY: do not import this file into the
+ * client bundle or expose future boards through a public endpoint.
+ *
+ * Generated by tools/generate-puzzles.ts and tools/build-content.ts, then
+ * machine-validated by tools/validate-puzzles.ts. Dates are assigned by index
+ * from START_DATE in src/shared/daily.ts; never reorder published entries.
+ */
+import type { ContentPuzzle } from '../../shared/puzzle';
+
+export const CONTENT_HASH = '${CONTENT_HASH}';
+
+export const dailyBoards: readonly ContentPuzzle[] = ${JSON.stringify(
+  dailyBoards,
+  null,
+  2
+)};
+
+export const practiceBoards: readonly ContentPuzzle[] = ${JSON.stringify(
+  practiceBoards,
+  null,
+  2
+)};
+`;
+
+mkdirSync('src/server/content', { recursive: true });
+writeFileSync('src/server/content/puzzles.ts', body, 'utf8');
+
+const summary = dailyBoards.map((puzzle, index) => {
+  const shortest = shortestById.get(puzzle.id) ?? '?';
+  return `${String(index + 1).padStart(2, '0')} ${puzzle.id} ${puzzle.difficulty.padEnd(
+    6
+  )} ${puzzle.width}x${puzzle.height} gates=${puzzle.membranes.length} shortest=${shortest} ${puzzle.title}`;
+});
+console.log(summary.join('\n'));
+console.log(`\ncontent hash: ${CONTENT_HASH}`);
+console.log(
+  `wrote src/server/content/puzzles.ts (${dailyBoards.length} daily, ${practiceBoards.length} practice)`
+);

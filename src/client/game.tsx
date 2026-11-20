@@ -1,243 +1,169 @@
 import './index.css';
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PuzzleBoard } from './components/PuzzleBoard';
+import { showLoginPrompt, showToast } from '@devvit/web/client';
+import { Chamber } from './components/Chamber';
+import { ResultCard, type ResultStatus } from './components/ResultCard';
 import {
-  DIRECTION_LABELS,
-  cellLabel,
-  headOf,
-  move,
-  openMarkers,
-  sameCell,
-  step,
-  tipOf,
-  type BlockReason,
-  type Body,
-  type Cell,
-  type Direction,
-  type Puzzle,
-} from '../shared/puzzle';
-import { solve, solveFrom } from '../shared/solver';
+  clearDraft,
+  hasSeenTutorial,
+  loadDraft,
+  markTutorialSeen,
+  saveDraft,
+} from './lib/storage';
+import {
+  deleteMyData,
+  fetchInit,
+  fetchPractice,
+  postComplete,
+  postProgress,
+} from './lib/requests';
+import type {
+  CompleteResponse,
+  InitResponse,
+  ProgressState,
+} from '../shared/api';
+import type { ContentPuzzle, Direction, Puzzle } from '../shared/puzzle';
+import { solve } from '../shared/solver';
 import { teachingPuzzles } from '../shared/teaching';
+import { formatDateLabel } from '../shared/daily';
 
-type Feedback = { tone: 'info' | 'warn' | 'good'; text: string };
+type Stage = 'tutorial' | 'daily' | 'practice';
 
-const KEY_DIRECTIONS: Record<string, Direction | undefined> = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  w: 'up',
-  a: 'left',
-  s: 'down',
-  d: 'right',
-  W: 'up',
-  A: 'left',
-  S: 'down',
-  D: 'right',
-};
+type Completion =
+  | { kind: 'idle' }
+  | { kind: 'saving'; length: number }
+  | { kind: 'verified'; length: number; data: CompleteResponse }
+  | { kind: 'local'; length: number; reason: 'guest' | 'archive' | 'preview' }
+  | { kind: 'failed'; length: number };
 
-const dockLabel = (puzzle: Puzzle): string | null =>
-  puzzle.goal.kind === 'fusion' ? cellLabel(puzzle.goal.dock) : null;
+type InitState =
+  | { kind: 'loading' }
+  | { kind: 'error'; message: string }
+  | { kind: 'ready'; init: InitResponse };
 
-const blockMessage = (
-  reason: BlockReason,
-  puzzle: Puzzle,
-  body: Body
-): string => {
-  const tip = tipOf(body);
-  switch (reason.kind) {
-    case 'out-of-bounds':
-      return 'Blocked — that is the edge of the chamber.';
-    case 'wall':
-      return 'Blocked — a wall.';
-    case 'body':
-      return 'Blocked — the body is in the way. Only the cell your tail tip is leaving frees up.';
-    case 'membrane':
-      return `Blocked — membrane ${reason.markers.join('/')} is closed. The head is at ${cellLabel(
-        headOf(body)
-      )} and the tip is at ${cellLabel(
-        tip
-      )}. Only the tail tip opens a membrane, and only once it arrives.`;
-    case 'egg-not-docked':
-      return `Blocked — the egg only accepts a simultaneous dock. Your tip is at ${cellLabel(
-        tip
-      )}; the dock is at ${dockLabel(puzzle) ?? '?'}.`;
-  }
-};
+const TopBar = ({ tag }: { tag: string }) => (
+  <header className="topbar">
+    <span className="wordmark">
+      <span className="brand-mark" aria-hidden="true">
+        <i />
+        <i />
+      </span>
+      zygot former<span className="wordmark-dot">.</span>
+    </span>
+    <span className="tag">{tag}</span>
+  </header>
+);
 
-const gateSummary = (puzzle: Puzzle, body: Body): string => {
-  if (puzzle.receptors.length === 0) return 'none';
-  const open = openMarkers(puzzle, tipOf(body));
-  return puzzle.receptors
-    .map(
-      (receptor) =>
-        `${receptor.marker} ${open.includes(receptor.marker) ? 'open' : 'closed'}`
-    )
-    .join(' · ');
-};
+const WinOverlay = ({
+  puzzle,
+  length,
+  optimal,
+}: {
+  puzzle: Puzzle;
+  length: number;
+  optimal: number;
+}) => (
+  <div className="win" role="region" aria-label="Chamber complete">
+    <p className="win-kicker">
+      {puzzle.goal.kind === 'fusion' ? 'ZYGOTE FORMED' : 'THROUGH'}
+    </p>
+    <h2>{length} moves</h2>
+    <p className="win-stats">Shortest possible: {optimal}</p>
+  </div>
+);
 
-const arrivalMessage = (puzzle: Puzzle, body: Body): string | null => {
-  const open = openMarkers(puzzle, tipOf(body));
-  if (open.length === 0) return null;
-  return `Tip is on receptor ${open.join('/')}. Membrane ${open.join('/')} is open now — the head still has to get there.`;
-};
+const HelpOverlay = ({
+  onClose,
+  onReplayLessons,
+  signedIn,
+}: {
+  onClose: () => void;
+  onReplayLessons: () => void;
+  signedIn: boolean;
+}) => {
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-export const App = () => {
-  const [lessonIndex, setLessonIndex] = useState(0);
-  const [history, setHistory] = useState<readonly Body[]>([
-    teachingPuzzles[0].body,
-  ]);
-  const [feedback, setFeedback] = useState<Feedback>({
-    tone: 'info',
-    text: teachingPuzzles[0].objective,
-  });
-  const [bestMoves, setBestMoves] = useState<Record<string, number>>({});
-  const [hintDirection, setHintDirection] = useState<Direction | null>(null);
-  const [hintsUsed, setHintsUsed] = useState(0);
-  const boardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
-  const puzzle = teachingPuzzles[lessonIndex] ?? teachingPuzzles[0];
-  const body = history.at(-1) ?? puzzle.body;
-  const moveCount = history.length - 1;
-  const optimal = useMemo(() => solve(puzzle).moves.length, [puzzle]);
-  const best = bestMoves[puzzle.id];
-  const showWin = best !== undefined && best === moveCount;
-
-  const openLesson = (index: number) => {
-    const next = teachingPuzzles[index] ?? teachingPuzzles[0];
-    setLessonIndex(index);
-    setHistory([next.body]);
-    setFeedback({ tone: 'info', text: next.objective });
-    setHintDirection(null);
-    setHintsUsed(0);
-  };
-
-  const play = (direction: Direction) => {
-    if (showWin) return;
-    const outcome = move(puzzle, body, direction);
-
-    if (outcome.kind === 'blocked') {
-      setFeedback({
-        tone: 'warn',
-        text: blockMessage(outcome.reason, puzzle, body),
-      });
+  const removeData = async () => {
+    if (!window.confirm('Delete your saved Zygot Former results and streak?')) {
       return;
     }
-
-    setHintDirection(null);
-    setHistory((previous) => [...previous, outcome.body]);
-
-    if (outcome.kind === 'won') {
-      const total = moveCount + 1;
-      setBestMoves((previous) =>
-        previous[puzzle.id] === undefined
-          ? { ...previous, [puzzle.id]: total }
-          : previous
-      );
-      setFeedback({
-        tone: 'good',
-        text:
-          puzzle.goal.kind === 'fusion'
-            ? `Docked in ${total} moves.`
-            : `Through in ${total} moves.`,
-      });
-      return;
-    }
-
-    const arrival = arrivalMessage(puzzle, outcome.body);
-    setFeedback({
-      tone: 'info',
-      text:
-        arrival ??
-        `Head at ${cellLabel(headOf(outcome.body))} · tip at ${cellLabel(
-          tipOf(outcome.body)
-        )}. The tip is three cells behind.`,
-    });
-  };
-
-  const pickCell = (cell: Cell) => {
-    boardRef.current?.focus();
-    const head = headOf(body);
-    const direction = (['up', 'left', 'down', 'right'] as const).find(
-      (candidate) => sameCell(step(head, candidate), cell)
-    );
-    if (!direction) {
-      setFeedback({
-        tone: 'warn',
-        text: 'Pick a cell next to the head, or use the arrows.',
-      });
-      return;
-    }
-    play(direction);
-  };
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.repeat) return;
-    const direction = KEY_DIRECTIONS[event.key];
-    if (!direction) return;
-    event.preventDefault();
-    play(direction);
-  };
-
-  const undo = () => {
-    if (history.length <= 1) return;
-    setHistory((previous) => previous.slice(0, -1));
-    setHintDirection(null);
-    setFeedback({ tone: 'info', text: 'One move undone.' });
-  };
-
-  const restart = () => {
-    setHistory([puzzle.body]);
-    setHintDirection(null);
-    setHintsUsed(0);
-    setFeedback({ tone: 'info', text: 'Restarted. No penalty.' });
-  };
-
-  const requestHint = () => {
-    const result = solveFrom(puzzle, body);
-    const direction = result.moves[0];
-    if (!result.solved || !direction) {
-      setFeedback({
-        tone: 'warn',
-        text: 'No route to the goal from here. Undo a move or restart.',
-      });
-      return;
-    }
-    setHintDirection(direction);
-    setHintsUsed((count) => count + 1);
-    setFeedback({
-      tone: 'info',
-      text: `Hint: ${DIRECTION_LABELS[direction].toLowerCase()}. The shortest route from here is ${result.moves.length} moves.`,
-    });
-  };
-
-  const nextLesson = () => {
-    openLesson(Math.min(lessonIndex + 1, teachingPuzzles.length - 1));
-  };
-
-  const replayLessons = () => {
-    setBestMoves({});
-    openLesson(0);
+    const result = await deleteMyData();
+    showToast(result ? 'Saved data deleted' : 'Delete failed — try again later');
   };
 
   return (
-    <main className="page">
-      <header className="topbar">
-        <span className="wordmark">
-          <span className="brand-mark" aria-hidden="true">
-            <i />
-            <i />
-          </span>
-          zygot former<span className="wordmark-dot">.</span>
-        </span>
-        <span className="tag">RULE PROTOTYPE</span>
-      </header>
+    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div className="overlay-card">
+        <div className="overlay-head">
+          <h2 id="help-title">How to play</h2>
+          <button ref={closeRef} className="icon-button" onClick={onClose} aria-label="Close help">
+            ×
+          </button>
+        </div>
+        <ol className="rule-list">
+          <li>
+            The <strong>head</strong> moves one cell per press; the three tail cells follow the path it leaves.
+          </li>
+          <li>
+            Only the <strong>tail tip</strong> activates a receptor, and only while it is standing on it. A matching membrane then opens for the head.
+          </li>
+          <li>
+            The tip arrives <strong>three moves late</strong>. Ask where the head must be when the tip finally reaches the receptor.
+          </li>
+          <li>
+            Form the zygote by entering the egg on the move the tip lands on the dock. Undo and restart are free and unlimited.
+          </li>
+        </ol>
+        <div className="overlay-actions">
+          <button className="secondary" onClick={onReplayLessons}>
+            Replay the three lessons
+          </button>
+          {signedIn ? (
+            <button className="secondary" onClick={() => void removeData()}>
+              Delete my saved data
+            </button>
+          ) : null}
+          <button className="primary" onClick={onClose}>
+            Back to the chamber
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
 
+const Tutorial = ({ onDone }: { onDone: () => void }) => {
+  const [index, setIndex] = useState(0);
+  const [solved, setSolved] = useState<number | null>(null);
+  const puzzle = teachingPuzzles[index] ?? teachingPuzzles[0];
+  const last = index === teachingPuzzles.length - 1;
+  const optimal = solve(puzzle).moves.length;
+
+  const advance = () => {
+    if (last) {
+      onDone();
+      return;
+    }
+    setIndex((current) => Math.min(current + 1, teachingPuzzles.length - 1));
+    setSolved(null);
+  };
+
+  return (
+    <>
       <section className="lesson">
         <div className="lesson-meta">
           <span>
-            LESSON {lessonIndex + 1} / {teachingPuzzles.length}
+            LESSON {index + 1} / {teachingPuzzles.length}
           </span>
           <span className="lesson-meta-lesson">{puzzle.lesson}</span>
         </div>
@@ -245,138 +171,559 @@ export const App = () => {
         <p className="objective">{puzzle.objective}</p>
       </section>
 
-      <section className="frame">
-        <div className="readout">
-          <span>HEAD {cellLabel(headOf(body))}</span>
-          <span>TIP {cellLabel(tipOf(body))}</span>
-          <span className="readout-gates">
-            GATES {gateSummary(puzzle, body)}
+      <Chamber
+        key={puzzle.id}
+        puzzle={puzzle}
+        onSolved={(moves) => setSolved(moves.length)}
+        overlay={
+          solved !== null ? (
+            <WinOverlay puzzle={puzzle} length={solved} optimal={optimal} />
+          ) : null
+        }
+      />
+
+      <div className="tutorial-actions">
+        {solved !== null ? (
+          <button className="primary" onClick={advance}>
+            {last ? 'Start the daily chamber' : 'Next lesson'}{' '}
+            <span aria-hidden="true">→</span>
+          </button>
+        ) : (
+          <span className="tutorial-note">
+            Solve the chamber to continue. Hint and undo are always free.
+          </span>
+        )}
+        {!last ? (
+          <button className="skip" onClick={advance}>
+            Skip this lesson
+          </button>
+        ) : (
+          <button className="skip" onClick={onDone}>
+            Skip the lessons
+          </button>
+        )}
+      </div>
+    </>
+  );
+};
+
+const initialMovesFor = (
+  init: InitResponse,
+  draftDate: string | null
+): Direction[] => {
+  const saved = init.progress?.moves ?? [];
+  if (saved.length > 0) return [...saved];
+  if (!init.date) return [];
+  if (init.mode === 'preview' || !init.signedIn) {
+    return loadDraft(draftDate ?? init.date) ?? [];
+  }
+  return loadDraft(init.date) ?? [];
+};
+
+const Daily = ({
+  onHelp,
+  onPractice,
+}: {
+  onHelp: () => void;
+  onPractice: () => void;
+}) => {
+  const requestDate = (() => {
+    try {
+      return new URLSearchParams(window.location.search).get('date');
+    } catch {
+      return null;
+    }
+  })();
+  const [state, setState] = useState<InitState>({ kind: 'loading' });
+  const [sessionKey, setSessionKey] = useState(0);
+  const [initialMoves, setInitialMoves] = useState<readonly Direction[]>([]);
+  const [liveMoves, setLiveMoves] = useState<readonly Direction[]>([]);
+  const [completion, setCompletion] = useState<Completion>({ kind: 'idle' });
+  const [conflict, setConflict] = useState<ProgressState | null>(null);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [refining, setRefining] = useState(false);
+  const revisionRef = useRef(0);
+  const savedRef = useRef('[]');
+  const solvedMovesRef = useRef<readonly Direction[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchInit(requestDate, controller.signal).then((result) => {
+      if (result.kind === 'error') {
+        if (result.message === 'aborted') return;
+        setState({ kind: 'error', message: result.message });
+        return;
+      }
+      const init = result.value;
+      setState({ kind: 'ready', init });
+      setCompletion({ kind: 'idle' });
+      setConflict(null);
+      setRefining(false);
+      revisionRef.current = init.progress?.revision ?? 0;
+
+      const moves = init.progress?.completed
+        ? [...init.progress.moves]
+        : initialMovesFor(init, requestDate);
+      setInitialMoves(moves);
+      setLiveMoves(moves);
+      savedRef.current = JSON.stringify(moves);
+      setSessionKey((key) => key + 1);
+    });
+    return () => controller.abort();
+  }, [requestDate]);
+
+  const init = state.kind === 'ready' ? state.init : null;
+  const puzzle = init?.puzzle ?? null;
+  const optimal = puzzle ? solve(puzzle).moves.length : 0;
+  const completedFromServer =
+    !refining && init?.progress?.completed === true;
+  const displayLength =
+    init?.progress?.best ?? init?.progress?.moves.length ?? 0;
+
+  useEffect(() => {
+    if (!init || !init.date) return;
+    if (completion.kind !== 'idle' || completedFromServer) return;
+    if (JSON.stringify(liveMoves) === savedRef.current) return;
+    // The local draft is a convenience for every mode, including guests.
+    saveDraft(init.date, liveMoves);
+    if (!init.saveable) return;
+    const date = init.date;
+    const moves = liveMoves;
+    const timer = window.setTimeout(() => {
+      setSaveState('saving');
+      void postProgress({
+        date,
+        moves,
+        revision: revisionRef.current,
+      }).then((result) => {
+        if (result.kind === 'ok') {
+          revisionRef.current = result.value.revision;
+          savedRef.current = JSON.stringify(moves);
+          setSaveState('saved');
+          return;
+        }
+        if (result.kind === 'conflict') {
+          setConflict(result.saved);
+          setSaveState('idle');
+          return;
+        }
+        setSaveState('error');
+      });
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [liveMoves, init, completion.kind, completedFromServer]);
+
+  const submitCompletion = async (moves: readonly Direction[]) => {
+    if (!init || !init.saveable || !init.date) return;
+    setCompletion({ kind: 'saving', length: moves.length });
+    const result = await postComplete({ date: init.date, moves });
+    if (result.kind === 'ok') {
+      clearDraft(init.date);
+      setCompletion({ kind: 'verified', length: result.value.length, data: result.value });
+      return;
+    }
+    setCompletion({ kind: 'failed', length: moves.length });
+  };
+
+  const handleSolved = (moves: readonly Direction[]) => {
+    solvedMovesRef.current = moves;
+    if (!init) return;
+    if (!init.saveable) {
+      const reason = init.mode === 'archive' ? 'archive' : init.mode === 'preview' ? 'preview' : 'guest';
+      setCompletion({ kind: 'local', length: moves.length, reason });
+      if (init.date) clearDraft(init.date);
+      return;
+    }
+    void submitCompletion(moves);
+  };
+
+  const loadSaved = () => {
+    if (!conflict || !init) return;
+    revisionRef.current = conflict.revision;
+    savedRef.current = JSON.stringify(conflict.moves);
+    setInitialMoves(conflict.moves);
+    setLiveMoves(conflict.moves);
+    setConflict(null);
+    setSaveState('idle');
+    setHintsUsed(0);
+    setSessionKey((key) => key + 1);
+    showToast('Loaded the saved route');
+  };
+
+  const refine = () => {
+    if (!init) return;
+    setRefining(true);
+    setHintsUsed(0);
+    setCompletion({ kind: 'idle' });
+    setInitialMoves([]);
+    setLiveMoves([]);
+    savedRef.current = '[]';
+    setSessionKey((key) => key + 1);
+  };
+
+  if (state.kind === 'loading') {
+    return (
+      <section className="state-card" aria-live="polite">
+        <p className="eyebrow">LOADING CHAMBER</p>
+        <p>Preparing today’s board…</p>
+      </section>
+    );
+  }
+
+  if (state.kind === 'error') {
+    return (
+      <section className="state-card" role="alert">
+        <p className="eyebrow">CHAMBER UNAVAILABLE</p>
+        <p>{state.message}</p>
+        <button className="secondary" onClick={() => window.location.reload()}>
+          Try again
+        </button>
+      </section>
+    );
+  }
+
+  if (state.init.status === 'unavailable' || !state.init.puzzle) {
+    return (
+      <section className="state-card" role="status">
+        <p className="eyebrow">NO CHAMBER TODAY</p>
+        <p>
+          The daily calendar has no approved chamber for this date yet. Nothing
+          was generated in its place.
+        </p>
+        <button className="secondary" onClick={onPractice}>
+          Practice chambers
+        </button>
+      </section>
+    );
+  }
+
+  const current = state.init;
+  const currentPuzzle = current.puzzle;
+  if (!currentPuzzle) {
+    return null;
+  }
+  const date = current.date;
+  const resultLength =
+    completion.kind === 'verified' || completion.kind === 'failed' || completion.kind === 'local'
+      ? completion.length
+      : completion.kind === 'saving'
+        ? completion.length
+        : completedFromServer
+          ? displayLength
+          : 0;
+  const resultVisible =
+    completion.kind !== 'idle' || (completedFromServer && resultLength > 0);
+  const status: ResultStatus =
+    completion.kind === 'verified'
+      ? 'verified'
+      : completion.kind === 'failed'
+        ? 'failed'
+        : completion.kind === 'saving'
+          ? 'pending'
+          : completedFromServer
+            ? 'verified'
+            : 'local';
+  const community =
+    completion.kind === 'verified' ? completion.data.community : current.community;
+  const streak =
+    completion.kind === 'verified' ? completion.data.streak : current.streak;
+
+  return (
+    <>
+      <section className="lesson">
+        <div className="lesson-meta">
+          <span>
+            {date ? formatDateLabel(date) : 'DAILY'}
+            {current.dayNumber ? ` · DAY ${current.dayNumber}` : ''}
+          </span>
+          <span className="lesson-meta-lesson">
+            {current.mode === 'archive'
+              ? 'ARCHIVE'
+              : current.mode === 'preview'
+                ? 'PREVIEW'
+                : 'DAILY CHAMBER'}
           </span>
         </div>
-
-        <div
-          className="board-wrap"
-          ref={boardRef}
-          tabIndex={0}
-          role="application"
-          aria-label="Puzzle board. Arrow keys or W A S D move the head. You can also tap a cell next to the head."
-          onKeyDown={onKeyDown}
-        >
-          <PuzzleBoard
-            puzzle={puzzle}
-            body={body}
-            hintDirection={hintDirection}
-            onPick={pickCell}
-          />
-          {showWin && (
-            <div className="win" role="region" aria-labelledby="win-title">
-              <p className="win-kicker">
-                {puzzle.goal.kind === 'fusion' ? 'ZYGOTE FORMED' : 'THROUGH'}
-              </p>
-              <h2 id="win-title">
-                {puzzle.goal.kind === 'fusion' ? 'Docked.' : 'Cleared.'}
-              </h2>
-              <p className="win-stats">
-                {moveCount} moves · shortest {optimal}
-                {hintsUsed > 0 ? ' · hint used' : ''}
-              </p>
-              {lessonIndex < teachingPuzzles.length - 1 ? (
-                <button className="primary" onClick={nextLesson}>
-                  Next lesson <span aria-hidden="true">→</span>
-                </button>
-              ) : (
-                <>
-                  <p className="win-copy">
-                    That is the whole rule: the tail tip is your key, three
-                    moves behind.
-                  </p>
-                  <button className="primary" onClick={replayLessons}>
-                    Replay the lessons <span aria-hidden="true">↺</span>
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
-        <p className="feedback" data-tone={feedback.tone} aria-live="polite">
-          {feedback.text}
+        <h1>{currentPuzzle.title}</h1>
+        <p className="objective">{currentPuzzle.objective}</p>
+        <p className="lesson-tools">
+          <button className="link-button" onClick={onHelp}>
+            How to play
+          </button>
+          <span className="lesson-tools-sep">·</span>
+          <span className="save-indicator" aria-live="polite">
+            {saveState === 'saving'
+              ? 'Saving…'
+              : saveState === 'saved'
+                ? 'Saved'
+                : saveState === 'error'
+                  ? 'Save failed'
+                  : current.signedIn
+                    ? 'Undo anytime'
+                    : 'Playing as guest'}
+          </span>
         </p>
       </section>
 
-      <div className="actions">
-        <button onClick={undo} disabled={history.length <= 1}>
-          Undo
-        </button>
-        <button onClick={restart}>Restart</button>
-        <button onClick={requestHint}>Hint</button>
-        <span className="move-count" aria-live="polite">
-          {moveCount} {moveCount === 1 ? 'move' : 'moves'}
-        </span>
-      </div>
+      {current.mode === 'preview' ? (
+        <p className="banner" role="status">
+          Open this game from its daily post to save a result. This post is not
+          bound to a daily chamber, so this run is a non-scoring preview.
+        </p>
+      ) : null}
+      {current.mode === 'archive' ? (
+        <p className="banner" role="status">
+          Archive chamber. Results here are practice only and do not change
+          today’s streak or tally.
+        </p>
+      ) : null}
+      {conflict ? (
+        <p className="banner banner-warn" role="status">
+          Another tab saved a different route.{' '}
+          <button className="link-button" onClick={loadSaved}>
+            Load the saved route
+          </button>
+        </p>
+      ) : null}
 
-      <div className="dpad" role="group" aria-label="Direction pad">
-        <button
-          className="dpad-up"
-          onClick={() => play('up')}
-          aria-label="Move up"
-        >
-          ↑
-        </button>
-        <button
-          className="dpad-left"
-          onClick={() => play('left')}
-          aria-label="Move left"
-        >
-          ←
-        </button>
-        <button
-          className="dpad-down"
-          onClick={() => play('down')}
-          aria-label="Move down"
-        >
-          ↓
-        </button>
-        <button
-          className="dpad-right"
-          onClick={() => play('right')}
-          aria-label="Move right"
-        >
-          →
-        </button>
-      </div>
+      <Chamber
+        key={sessionKey}
+        puzzle={currentPuzzle}
+        initialMoves={initialMoves}
+        suppressSolved={completedFromServer}
+        locked={completedFromServer || resultVisible}
+        onMovesChange={setLiveMoves}
+        onHintsUsed={setHintsUsed}
+        onSolved={handleSolved}
+        overlay={
+          resultVisible ? (
+            <WinOverlay
+              puzzle={currentPuzzle}
+              length={resultLength}
+              optimal={optimal}
+            />
+          ) : null
+        }
+      />
 
-      <div className="legend">
-        <span>
-          <i className="glyph glyph-head" aria-hidden="true" /> head
-        </span>
-        <span>
-          <i className="glyph glyph-body" aria-hidden="true" /> body
-        </span>
-        <span>
-          <i className="glyph glyph-tip" aria-hidden="true" /> tail tip
-        </span>
-        <span>
-          <i className="glyph glyph-receptor" aria-hidden="true" /> receptor
-        </span>
-        <span>
-          <i className="glyph glyph-gate" aria-hidden="true" /> membrane
-        </span>
-        <span>
-          <i className="glyph glyph-dock" aria-hidden="true" /> dock
-        </span>
-      </div>
+      {resultVisible ? (
+        <ResultCard
+          puzzle={currentPuzzle}
+          length={resultLength}
+          optimal={optimal}
+          streak={streak}
+          hintsUsed={hintsUsed}
+          community={community}
+          status={status}
+          signedIn={current.signedIn}
+          saveable={current.mode === 'daily'}
+          archive={current.mode === 'archive'}
+          preview={current.mode === 'preview'}
+          date={date}
+          dayNumber={current.dayNumber}
+          resetAt={
+            current.mode === 'daily' ? current.resetAt : null
+          }
+          postUrl={current.postUrl}
+          onRetry={() => void submitCompletion(solvedMovesRef.current)}
+          onRefine={refine}
+          onPractice={onPractice}
+        />
+      ) : null}
 
-      {lessonIndex < teachingPuzzles.length - 1 && !showWin && (
-        <button className="skip" onClick={nextLesson}>
-          Skip this lesson
-        </button>
-      )}
+      {!current.signedIn && current.mode === 'daily' ? (
+        <p className="guest-note">
+          Playing as a guest. You can finish the chamber, but only signed-in
+          results are saved.{' '}
+          <button className="link-button" onClick={() => showLoginPrompt()}>
+            Sign in
+          </button>
+        </p>
+      ) : null}
 
       <footer className="footer">
-        <span>GRAYSCALE RULE PROTOTYPE · RULES v0</span>
+        <span>ZYGOT FORMER · RULES v1</span>
         <span>NO TIMER · NO LIVES · UNDO ANYTIME</span>
       </footer>
+    </>
+  );
+};
+
+const Practice = ({
+  onBack,
+  onHelp,
+}: {
+  onBack: () => void;
+  onHelp: () => void;
+}) => {
+  const [boards, setBoards] = useState<readonly ContentPuzzle[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [solved, setSolved] = useState<number | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchPractice().then((result) => {
+      if (controller.signal.aborted) return;
+      if (result.kind === 'ok') setBoards(result.boards);
+      else setError(result.message);
+    });
+    return () => controller.abort();
+  }, []);
+
+  const puzzle = selected !== null ? boards?.[selected] ?? null : null;
+
+  if (puzzle) {
+    const optimal = solve(puzzle).moves.length;
+    return (
+      <>
+        <section className="lesson">
+          <div className="lesson-meta">
+            <span>PRACTICE</span>
+            <span className="lesson-meta-lesson">
+              {boards && selected !== null ? `${selected + 1} / ${boards.length}` : ''}
+            </span>
+          </div>
+          <h1>{puzzle.title}</h1>
+          <p className="objective">{puzzle.objective}</p>
+        </section>
+        <Chamber
+          key={puzzle.id}
+          puzzle={puzzle}
+          onSolved={(moves) => setSolved(moves.length)}
+          overlay={
+            solved !== null ? (
+              <WinOverlay puzzle={puzzle} length={solved} optimal={optimal} />
+            ) : null
+          }
+        />
+        <div className="tutorial-actions">
+          {solved !== null ? (
+            <>
+              <p className="practice-result">
+                Formed in {solved} moves. Practice results are never saved.
+              </p>
+              <button className="primary" onClick={() => { setSelected(null); setSolved(null); }}>
+                Another chamber
+              </button>
+            </>
+          ) : null}
+          <button className="skip" onClick={onBack}>
+            Back to today’s chamber
+          </button>
+        </div>
+        <button className="link-button practice-help" onClick={onHelp}>
+          How to play
+        </button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <section className="lesson">
+        <div className="lesson-meta">
+          <span>PRACTICE</span>
+          <span className="lesson-meta-lesson">NO SCORE · NO STREAK</span>
+        </div>
+        <h1>Practice chambers</h1>
+        <p className="objective">
+          Six extra chambers. They keep the rules fixed and never affect the
+          daily calendar.
+        </p>
+      </section>
+
+      {error ? <p className="banner banner-warn">{error}</p> : null}
+
+      {boards ? (
+        <ul className="practice-list">
+          {boards.map((board, index) => (
+            <li key={board.id}>
+              <button
+                className="practice-item"
+                onClick={() => {
+                  setSelected(index);
+                  setSolved(null);
+                }}
+              >
+                <span>{board.title}</span>
+                <span className="practice-difficulty">
+                  {board.difficulty} · {solve(board).moves.length} shortest
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="state-card">Loading practice chambers…</p>
+      )}
+
+      <button className="skip" onClick={onBack}>
+        Back to today’s chamber
+      </button>
+    </>
+  );
+};
+
+export const App = () => {
+  const [stage, setStage] = useState<Stage>(() =>
+    hasSeenTutorial() ? 'daily' : 'tutorial'
+  );
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  const finishTutorial = () => {
+    markTutorialSeen();
+    setStage('daily');
+  };
+
+  const replayTutorial = () => {
+    markTutorialSeen();
+    setStage('tutorial');
+    setHelpOpen(false);
+  };
+
+  // The daily screen reports its auth state for the help panel.
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchInit(null, controller.signal).then((result) => {
+      if (result.kind === 'ok') setSignedIn(result.value.signedIn);
+    });
+    return () => controller.abort();
+  }, []);
+
+  const closeHelp = () => setHelpOpen(false);
+
+  return (
+    <main className="page">
+      <TopBar
+        tag={
+          stage === 'tutorial'
+            ? 'THREE LESSONS'
+            : stage === 'practice'
+              ? 'PRACTICE'
+              : 'DAILY CHAMBER'
+        }
+      />
+      {stage === 'tutorial' ? <Tutorial onDone={finishTutorial} /> : null}
+      {stage === 'daily' ? (
+        <Daily
+          onHelp={() => setHelpOpen(true)}
+          onPractice={() => setStage('practice')}
+        />
+      ) : null}
+      {stage === 'practice' ? (
+        <Practice onBack={() => setStage('daily')} onHelp={() => setHelpOpen(true)} />
+      ) : null}
+
+      {helpOpen ? (
+        <HelpOverlay
+          onClose={closeHelp}
+          onReplayLessons={replayTutorial}
+          signedIn={signedIn}
+        />
+      ) : null}
     </main>
   );
 };

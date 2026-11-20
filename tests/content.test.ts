@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  RULES_VERSION,
+  cellKey,
+  replayRoute,
+  sameCell,
+  step,
+  validatePuzzle,
+  type Cell,
+  type ContentPuzzle,
+} from '../src/shared/puzzle.ts';
+import { solve } from '../src/shared/solver.ts';
+import {
+  CONTENT_HASH,
+  dailyBoards,
+  practiceBoards,
+} from '../src/server/content/puzzles.ts';
+import { START_DATE, addDays, dayIndex } from '../src/shared/daily.ts';
+
+const edgeKey = (a: Cell, b: Cell): string => {
+  const first = cellKey(a);
+  const second = cellKey(b);
+  return first < second ? `${first}|${second}` : `${second}|${first}`;
+};
+
+/** True when the egg can be reached without crossing any membrane edge. */
+const connectedWithoutGates = (puzzle: ContentPuzzle): boolean => {
+  if (puzzle.goal.kind !== 'fusion') return false;
+  const blocked = new Set(
+    puzzle.membranes.map((membrane) => edgeKey(membrane.a, membrane.b))
+  );
+  const start = puzzle.body[0];
+  const seen = new Set([cellKey(start)]);
+  const queue: Cell[] = [start];
+  while (queue.length > 0) {
+    const cell = queue.shift();
+    if (!cell) break;
+    if (sameCell(cell, puzzle.goal.egg)) return true;
+    for (const direction of ['up', 'down', 'left', 'right'] as const) {
+      const next = step(cell, direction);
+      if (next.x < 0 || next.y < 0 || next.x >= puzzle.width || next.y >= puzzle.height) {
+        continue;
+      }
+      if (puzzle.walls.some((wall) => sameCell(wall, next))) continue;
+      if (blocked.has(edgeKey(cell, next))) continue;
+      const key = cellKey(next);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      queue.push(next);
+    }
+  }
+  return false;
+};
+
+const allBoards: readonly ContentPuzzle[] = [...dailyBoards, ...practiceBoards];
+
+describe('published manifest', () => {
+  it('ships 30 daily chambers and 6 practice chambers', () => {
+    assert.equal(dailyBoards.length, 30);
+    assert.equal(practiceBoards.length, 6);
+    assert.equal(CONTENT_HASH.length, 16);
+  });
+
+  it('assigns dates without gaps or duplicates', () => {
+    const dates = dailyBoards.map((_, index) => addDays(START_DATE, index));
+    assert.equal(new Set(dates).size, dates.length);
+    dailyBoards.forEach((board, index) => {
+      assert.equal(dayIndex(dates[index] ?? ''), index);
+      assert.ok(board.id.length > 0);
+    });
+    const ids = allBoards.map((board) => board.id);
+    assert.equal(new Set(ids).size, ids.length);
+  });
+
+  for (const board of allBoards) {
+    it(`${board.id} is well formed, solvable and cannot bypass its gates`, () => {
+      assert.deepEqual(validatePuzzle(board), []);
+      assert.equal(board.rulesVersion, RULES_VERSION);
+      assert.ok(board.difficulty === 'easy' || board.difficulty === 'medium' || board.difficulty === 'hard');
+
+      const result = solve(board);
+      assert.equal(result.solved, true);
+      assert.equal(replayRoute(board, result.moves).kind, 'won');
+      assert.ok(result.moves.length >= 8);
+      assert.equal(connectedWithoutGates(board), false);
+
+      const shortest = result.moves.length;
+      if (board.difficulty === 'easy') assert.ok(shortest <= 10);
+      if (board.difficulty === 'medium') {
+        assert.ok(shortest >= 11 && shortest <= 15);
+      }
+      if (board.difficulty === 'hard') assert.ok(shortest >= 16);
+    });
+  }
+});

@@ -110,7 +110,10 @@ export type SaveOutcome =
   | { kind: 'saved'; revision: number }
   | { kind: 'conflict'; saved: ProgressState }
   | { kind: 'invalid'; reason: string }
-  | { kind: 'blocked'; reason: 'unauthenticated' | 'rate-limited' | 'not-eligible' };
+  | {
+      kind: 'blocked';
+      reason: 'unauthenticated' | 'rate-limited' | 'wipe-guard' | 'not-eligible';
+    };
 
 export const saveProgress = async (
   puzzle: ContentPuzzle,
@@ -120,7 +123,7 @@ export const saveProgress = async (
   expectedRevision: number
 ): Promise<SaveOutcome> => {
   if (await recentlyWiped(userId)) {
-    return { kind: 'blocked', reason: 'not-eligible' };
+    return { kind: 'blocked', reason: 'wipe-guard' };
   }
   if (!(await allowWrite(date, userId))) {
     return { kind: 'blocked', reason: 'rate-limited' };
@@ -168,7 +171,7 @@ export type CompleteOutcome =
       community: CommunitySummary;
     }
   | { kind: 'invalid'; reason: string }
-  | { kind: 'blocked'; reason: 'rate-limited' | 'not-eligible' };
+  | { kind: 'blocked'; reason: 'rate-limited' | 'wipe-guard' | 'not-eligible' };
 
 export const readCommunity = async (
   date: string,
@@ -205,7 +208,7 @@ export const completeDaily = async (
   moves: readonly Direction[]
 ): Promise<CompleteOutcome> => {
   if (await recentlyWiped(userId)) {
-    return { kind: 'blocked', reason: 'not-eligible' };
+    return { kind: 'blocked', reason: 'wipe-guard' };
   }
   if (!(await allowWrite(date, userId))) {
     return { kind: 'blocked', reason: 'rate-limited' };

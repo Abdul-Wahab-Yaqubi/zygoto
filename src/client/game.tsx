@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { showLoginPrompt, showToast } from '@devvit/web/client';
 import { Chamber } from './components/Chamber';
 import { ResultCard, type ResultStatus } from './components/ResultCard';
+import type { CompleteFailure } from '../shared/complete-failure';
 import {
   clearDraft,
   hasSeenTutorial,
@@ -35,7 +36,7 @@ type Completion =
   | { kind: 'saving'; length: number }
   | { kind: 'verified'; length: number; data: CompleteResponse }
   | { kind: 'local'; length: number; reason: 'guest' | 'archive' | 'preview' }
-  | { kind: 'failed'; length: number };
+  | { kind: 'failed'; length: number; failure: CompleteFailure };
 
 type InitState =
   | { kind: 'loading' }
@@ -326,7 +327,11 @@ const Daily = ({
       setCompletion({ kind: 'verified', length: result.value.length, data: result.value });
       return;
     }
-    setCompletion({ kind: 'failed', length: moves.length });
+    setCompletion({
+      kind: 'failed',
+      length: moves.length,
+      failure: { code: result.code, message: result.message },
+    });
   };
 
   const handleSolved = (moves: readonly Direction[]) => {
@@ -523,6 +528,7 @@ const Daily = ({
           hintsUsed={hintsUsed}
           community={community}
           status={status}
+          failure={completion.kind === 'failed' ? completion.failure : null}
           signedIn={current.signedIn}
           saveable={current.mode === 'daily'}
           archive={current.mode === 'archive'}

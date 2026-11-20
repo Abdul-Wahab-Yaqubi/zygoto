@@ -3,6 +3,10 @@ import { navigateTo, showLoginPrompt, showShareSheet, showToast } from '@devvit/
 import type { CommunitySummary } from '../../shared/api';
 import { countdownLabel, formatDateLabel } from '../../shared/daily';
 import type { Puzzle } from '../../shared/puzzle';
+import {
+  completeFailureCopy,
+  type CompleteFailure,
+} from '../../shared/complete-failure';
 
 export type ResultStatus = 'verified' | 'pending' | 'failed' | 'local';
 
@@ -14,6 +18,7 @@ type ResultCardProps = {
   hintsUsed: number;
   community: CommunitySummary | null;
   status: ResultStatus;
+  failure: CompleteFailure | null;
   signedIn: boolean;
   saveable: boolean;
   archive: boolean;
@@ -93,6 +98,7 @@ export const ResultCard = ({
   hintsUsed,
   community,
   status,
+  failure,
   signedIn,
   saveable,
   archive,
@@ -109,6 +115,7 @@ export const ResultCard = ({
   const countdown = useCountdown(resetAt);
 
   const isOptimal = length === optimal;
+  const failureCopy = failure ? completeFailureCopy(failure) : null;
   const shareText = `Zygot Former · ${
     date ? formatDateLabel(date) : 'daily'
   }${dayNumber ? ` · Day ${dayNumber}` : ''} · formed in ${length} moves${
@@ -140,7 +147,11 @@ export const ResultCard = ({
   const statusLine = (() => {
     if (status === 'verified') return 'Result verified and saved.';
     if (status === 'pending') return 'Solving — saving the verified result…';
-    if (status === 'failed') return 'Solved on this device — saving failed.';
+    if (status === 'failed')
+      return (
+        failureCopy?.text ??
+        'Solved on this device — the server did not record the result. Retry saving.'
+      );
     if (archive) return 'Archive chamber — this result is practice only.';
     if (preview)
       return 'Preview chamber — this post is not bound to a daily puzzle, so results are not saved.';
@@ -162,12 +173,12 @@ export const ResultCard = ({
       <p className="result-status" data-tone={status}>
         {statusLine}
       </p>
-      {status === 'failed' ? (
+      {status === 'failed' && (failureCopy?.retry ?? true) ? (
         <button className="secondary" onClick={onRetry}>
           Retry saving
         </button>
       ) : null}
-      {!signedIn && saveable ? (
+      {(!signedIn && saveable) || (status === 'failed' && failureCopy?.signIn) ? (
         <button className="secondary" onClick={() => showLoginPrompt()}>
           Sign in to save
         </button>

@@ -247,6 +247,7 @@ const afterWipe = await post('/api/complete', {
   moves: solution.moves,
 });
 assert.equal(afterWipe.status, 403);
+assert.equal(afterWipe.body.code, 'wipe-guard');
 log('complete during wipe guard', { status: afterWipe.status, body: afterWipe.body });
 
 console.log('\nAll route checks passed.');

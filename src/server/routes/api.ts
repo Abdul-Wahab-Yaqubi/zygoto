@@ -240,7 +240,13 @@ api.post('/complete', async (c) => {
       return fail(c, 400, 'invalid', outcome.reason);
     }
     const status = outcome.reason === 'rate-limited' ? 429 : 403;
-    return fail(c, status, outcome.reason, 'This result was not accepted.');
+    const message =
+      outcome.reason === 'wipe-guard'
+        ? 'Your saved data was just deleted. Wait a minute before saving again.'
+        : outcome.reason === 'rate-limited'
+          ? 'Too many attempts just now.'
+          : 'This result was not accepted.';
+    return fail(c, status, outcome.reason, message);
   } catch (error) {
     console.error('completion failed', error);
     return fail(c, 500, 'unavailable', 'Could not record the result.');

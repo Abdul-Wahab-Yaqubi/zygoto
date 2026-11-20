@@ -41,10 +41,11 @@ if (fakeNow) {
 
 const app = new Hono();
 const internal = new Hono();
+let forcedUser: string | null = null;
 
 app.use('*', async (c, next) => {
   const url = new URL(c.req.url);
-  const user = url.searchParams.get('user') ?? 't2_e2e';
+  const user = url.searchParams.get('user') ?? forcedUser ?? 't2_e2e';
   const username = url.searchParams.get('username') ?? 'e2e_player';
   const postId = url.searchParams.get('post') ?? 't3_e2e';
   const postDate =
@@ -81,7 +82,19 @@ internal.route('/triggers', triggers);
 app.route('/internal', internal);
 app.post('/harness/reset', (c) => {
   resetStore();
+  forcedUser = null;
   return c.json({ status: 'reset' });
+});
+
+// Test-only: switch the acting identity without reloading the page.
+app.post('/harness/identity', async (c) => {
+  const body: unknown = await c.req.json().catch(() => null);
+  const user =
+    typeof body === 'object' && body !== null && 'user' in body
+      ? body.user
+      : null;
+  forcedUser = typeof user === 'string' ? user : null;
+  return c.json({ user: forcedUser ?? 'default' });
 });
 
 app.get('/', (c) => c.redirect('/splash.html'));

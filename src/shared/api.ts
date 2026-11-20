@@ -83,6 +83,7 @@ export type ApiErrorCode =
   | 'unavailable'
   | 'unauthenticated'
   | 'rate-limited'
+  | 'wipe-guard'
   | 'not-eligible';
 
 export type ApiErrorResponse = {

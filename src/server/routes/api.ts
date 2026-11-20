@@ -83,7 +83,11 @@ api.get('/init', async (c) => {
 
     const [progress, community, streak] = await Promise.all([
       userId && resolved.mode !== 'preview'
-        ? loadProgress(resolved.date, userId)
+        ? loadProgress(resolved.date, userId).then((state) =>
+            state.revision > 0 || state.completed || state.moves.length > 0
+              ? state
+              : null
+          )
         : Promise.resolve<ProgressState | null>(null),
       resolved.mode === 'preview'
         ? Promise.resolve<CommunitySummary | null>(null)

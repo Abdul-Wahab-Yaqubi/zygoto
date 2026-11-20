@@ -6,6 +6,7 @@ import {
   dateForIndex,
   dayIndex,
   isDateKey,
+  isEligibleDate,
   parseDateKey,
   todayKey,
 } from '../../shared/daily';
@@ -102,7 +103,9 @@ export const resolveBoard = async (
   if (!board) return null;
   if (candidate > today) return null;
 
-  const mode: GameMode = candidate === today ? 'daily' : 'archive';
+  // Yesterday remains scoreable during the 10-minute UTC grace window.
+  const mode: GameMode =
+    candidate === today || isEligibleDate(candidate, now) ? 'daily' : 'archive';
   return {
     mode,
     date: candidate,

@@ -113,7 +113,9 @@ export const ResultCard = ({
     date ? formatDateLabel(date) : 'daily'
   }${dayNumber ? ` · Day ${dayNumber}` : ''} · formed in ${length} moves${
     isOptimal ? ' · shortest possible' : ''
-  }${streak > 0 ? ` · ${streak}-day streak` : ''}`;
+  }${streak > 0 ? ` · ${streak}-day streak` : ''}${
+    archive ? ' · archive' : ''
+  }`;
 
   const copy = async () => {
     try {

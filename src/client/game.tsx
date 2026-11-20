@@ -223,9 +223,11 @@ const initialMovesFor = (
 const Daily = ({
   onHelp,
   onPractice,
+  onAuth,
 }: {
   onHelp: () => void;
   onPractice: () => void;
+  onAuth: (signedIn: boolean) => void;
 }) => {
   const requestDate = (() => {
     try {
@@ -257,6 +259,7 @@ const Daily = ({
       }
       const init = result.value;
       setState({ kind: 'ready', init });
+      onAuth(init.signedIn);
       setCompletion({ kind: 'idle' });
       setConflict(null);
       setRefining(false);
@@ -271,7 +274,7 @@ const Daily = ({
       setSessionKey((key) => key + 1);
     });
     return () => controller.abort();
-  }, [requestDate]);
+  }, [requestDate, onAuth]);
 
   const init = state.kind === 'ready' ? state.init : null;
   const puzzle = init?.puzzle ?? null;
@@ -459,9 +462,13 @@ const Daily = ({
                 ? 'Saved'
                 : saveState === 'error'
                   ? 'Save failed'
-                  : current.signedIn
-                    ? 'Undo anytime'
-                    : 'Playing as guest'}
+                  : !current.signedIn
+                    ? 'Playing as guest'
+                    : current.mode === 'archive'
+                      ? 'Practice only'
+                      : current.mode === 'preview'
+                        ? 'Preview'
+                        : 'Undo anytime'}
           </span>
         </p>
       </section>
@@ -684,15 +691,6 @@ export const App = () => {
     setHelpOpen(false);
   };
 
-  // The daily screen reports its auth state for the help panel.
-  useEffect(() => {
-    const controller = new AbortController();
-    void fetchInit(null, controller.signal).then((result) => {
-      if (result.kind === 'ok') setSignedIn(result.value.signedIn);
-    });
-    return () => controller.abort();
-  }, []);
-
   const closeHelp = () => setHelpOpen(false);
 
   return (
@@ -711,6 +709,7 @@ export const App = () => {
         <Daily
           onHelp={() => setHelpOpen(true)}
           onPractice={() => setStage('practice')}
+          onAuth={setSignedIn}
         />
       ) : null}
       {stage === 'practice' ? (

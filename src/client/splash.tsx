@@ -2,80 +2,106 @@ import './index.css';
 import { requestExpandedMode } from '@devvit/web/client';
 import { createRoot } from 'react-dom/client';
 
+const Diagram = () => (
+  <svg
+    className="splash-board"
+    viewBox="0 0 200 200"
+    role="img"
+    aria-label="A four-cell sperm on a grid: the head sits left, the glowing tail tip trails behind, and a membrane blocks the way to an egg."
+  >
+    <g className="splash-grid">
+      {Array.from({ length: 25 }, (_, index) => (
+        <rect
+          key={index}
+          className="splash-cell"
+          x={(index % 5) * 40}
+          y={Math.floor(index / 5) * 40}
+          width={40}
+          height={40}
+        />
+      ))}
+    </g>
+    <g className="splash-membrane">
+      <line x1={120} y1={46} x2={120} y2={82} />
+      <circle cx={120} cy={64} r={9} />
+      <text x={120} y={67.5}>
+        A
+      </text>
+    </g>
+    <circle className="splash-receptor" cx={60} cy={64} r={15} />
+    <text className="splash-receptor-label" x={45} y={50}>
+      A
+    </text>
+    <circle className="splash-egg" cx={160} cy={64} r={17} />
+    <path className="splash-body-line" d="M40 64 L110 64 L110 120 L60 120" />
+    <rect className="splash-body" x={52} y={112} width={16} height={16} rx={5} />
+    <rect className="splash-body" x={100} y={112} width={16} height={16} rx={5} />
+    <g transform="translate(40 64)">
+      <rect className="splash-tip" x={-10} y={-10} width={20} height={20} rx={3} />
+    </g>
+    <circle className="splash-head" cx={40} cy={64} r={14} />
+  </svg>
+);
+
 export const Splash = () => {
   const isLocal =
     window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1';
 
   return (
-    <main className="splash-shell">
-      <div className="splash-topbar">
+    <main className="splash">
+      <header className="topbar splash-topbar">
         <span className="wordmark">
           <span className="brand-mark" aria-hidden="true">
             <i />
             <i />
           </span>
-          zygotformer<span className="wordmark-dot">.</span>
+          zygot former<span className="wordmark-dot">.</span>
         </span>
-        <span className="build-tag">A LITTLE PLAYTEST</span>
-      </div>
+        <span className="tag">RULE PROTOTYPE</span>
+      </header>
+
       <div className="splash-content">
         <div className="splash-copy">
-          <p className="eyebrow">SMALL LIFE. BIG POSSIBILITIES.</p>
+          <p className="eyebrow">A DAILY LOGIC PUZZLE</p>
           <h1>
-            From little things,
+            Guide the head.
             <br />
-            <em>big adventures.</em>
+            <em>Leave the key behind.</em>
           </h1>
           <p>
-            Meet your tiny life-form. Hop between platforms, gather five seeds,
-            and help a little world grow.
+            Your glowing tail tip is a key that arrives three moves late. Open
+            the membranes ahead, then dock head and tip at the egg.
           </p>
           {isLocal ? (
-            <a className="primary-button" href="./game.html">
-              Let’s grow <span aria-hidden="true">↗</span>
+            <a className="primary" href="./game.html">
+              Play the rule demo <span aria-hidden="true">→</span>
             </a>
           ) : (
             <button
-              className="primary-button"
+              className="primary"
               onClick={(event) =>
                 void requestExpandedMode(event.nativeEvent, 'game')
               }
             >
-              Let’s grow <span aria-hidden="true">↗</span>
+              Play the rule demo <span aria-hidden="true">→</span>
             </button>
           )}
-          <span className="splash-caption">
-            ONE TINY LEVEL · PLAY AT YOUR OWN PACE
+          <span className="caption">
+            THREE SHORT LESSONS · NO TIMER · UNDO ANYTIME
           </span>
         </div>
-        <div className="splash-garden" aria-hidden="true">
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="preview-ring" />
-          <div className="preview-platform platform-one" />
-          <div className="preview-platform platform-two" />
-          <div className="preview-platform platform-three" />
-          <span className="preview-seed seed-one" />
-          <span className="preview-seed seed-two" />
-          <span className="preview-seed seed-three" />
-          <div className="preview-creature">
-            <span className="sprout" />
-            <i />
-            <i />
-            <span className="feet" />
-          </div>
-          <span className="specimen-label">
-            SPECIMEN 001
-            <br />
-            <strong>ready to grow.</strong>
+        <div className="splash-art" aria-hidden="true">
+          <Diagram />
+          <span className="splash-note">
+            the tip opens membrane A — eventually
           </span>
         </div>
       </div>
-      <footer className="splash-footer">
-        <span className="status-dot" />
-        PHASER POWERED<span className="footer-separator">/</span>KEYBOARD +
-        TOUCH
+
+      <footer className="footer splash-footer">
+        <span>GRAYSCALE RULE PROTOTYPE</span>
+        <span>NOT FINAL ART</span>
       </footer>
     </main>
   );

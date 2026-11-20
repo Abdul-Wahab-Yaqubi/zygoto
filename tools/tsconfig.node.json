@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../dist/types/node",
+    "tsBuildInfoFile": "../dist/types/node/tsconfig.tsbuildinfo",
+    "types": ["node"],
+    "rootDir": ".."
+  },
+  "include": [
+    "../tests/**/*",
+    "../tools/validate-puzzles.ts",
+    "../src/shared/**/*"
+  ],
+  "exclude": []
+}

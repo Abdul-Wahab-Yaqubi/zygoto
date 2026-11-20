@@ -21,6 +21,7 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "sourceMap": true,
+    "rewriteRelativeImportExtensions": true,
     "target": "ES2022",
     "lib": ["DOM", "ES2023", "esnext.disposable"],
     "jsx": "react-jsx"

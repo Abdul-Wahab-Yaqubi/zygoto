@@ -53,8 +53,26 @@ npm run build            # client + server bundles
 npm run preview:local    # after build: http://127.0.0.1:4173/game.html
 ```
 
-`npm run dev` (Devvit playtest) is not needed for this gate; test the local
-preview so five players see the same build.
+`npm run dev` starts the Reddit playtest session (below).
+
+## Playtest packaging
+
+- `devvit.json` keeps the `default` (inline) entry on `splash.html` and the
+  `game` entry on `game.html`; both paths are resolved from the webview root of
+  `dist/client`, and the Vite plugin uses the same values to find
+  `src/client/*.html` as build inputs.
+- The inline entry is declared `height: "tall"` (the default) and hides its
+  diagram below 620px of frame height so the Play button stays visible.
+- The expanded board caps its width by viewport height on phones (40vh, 34vh on
+  320x568) so the direction pad, Undo, Restart and Hint stay on screen without
+  scrolling.
+- No Devvit APIs are called by the game itself; the only platform call is the
+  trusted-click `requestExpandedMode` in the inline entry.
+
+Start a session with `npm run dev`. It builds in watch mode, uploads and prints
+`https://www.reddit.com/r/zygotformer_dev/?playtest=zygotformer` plus the
+uploaded version. The playtest subreddit is private by default; testers must be
+approved members (or the subreddit made public) before they can open a post.
 
 ## Playtest with 5 unfamiliar players
 

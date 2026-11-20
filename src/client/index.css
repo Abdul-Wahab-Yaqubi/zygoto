@@ -780,6 +780,127 @@ h1 {
   }
 }
 
+/* Inline feed frames are short: keep the whole entry and its button visible. */
+@media (max-height: 620px) {
+  .splash-art,
+  .splash-note,
+  .caption,
+  .splash-footer {
+    display: none;
+  }
+  .splash-topbar {
+    min-height: 44px;
+  }
+  .splash-content {
+    padding: 12px 0;
+  }
+  .splash-copy h1 {
+    margin: 6px 0 8px;
+    font-size: 26px;
+  }
+  .splash-copy > p:not(.eyebrow) {
+    max-width: none;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .splash-copy .eyebrow {
+    margin-bottom: 4px;
+  }
+  .primary {
+    min-height: 40px;
+  }
+}
+
+/* Phone-sized expanded view: keep board, readout and controls close together. */
+@media (max-height: 720px) and (max-width: 620px) {
+  .topbar {
+    min-height: 44px;
+  }
+  .wordmark {
+    font-size: 16px;
+  }
+  .tag {
+    font-size: 8px;
+  }
+  .lesson {
+    padding: 10px 0 8px;
+  }
+  .lesson-meta {
+    margin-bottom: 4px;
+    font-size: 9px;
+  }
+  h1 {
+    margin-bottom: 3px;
+    font-size: 22px;
+  }
+  .objective {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+  .board-wrap {
+    padding: 6px;
+  }
+  .board {
+    max-width: min(100%, 40vh);
+  }
+  .readout {
+    padding: 6px 10px;
+    font-size: 9px;
+  }
+  .feedback {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+  }
+  .actions {
+    margin-top: 8px;
+  }
+  .actions button {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .dpad {
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(2, 44px);
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .legend,
+  .footer,
+  .skip {
+    display: none;
+  }
+}
+
+/* Smallest common phone: shrink further so the direction pad stays on screen. */
+@media (max-height: 600px) and (max-width: 360px) {
+  .topbar {
+    min-height: 40px;
+  }
+  .lesson {
+    padding: 6px 0;
+  }
+  h1 {
+    font-size: 20px;
+  }
+  .board {
+    max-width: min(100%, 34vh);
+  }
+  .feedback {
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .actions button {
+    min-height: 38px;
+  }
+  .dpad {
+    margin-top: 6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

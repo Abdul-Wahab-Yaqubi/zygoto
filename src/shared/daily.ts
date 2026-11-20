@@ -72,6 +72,22 @@ export const isEligibleDate = (date: string, now: Date): boolean => {
   return date === addDays(today, -1) && isWithinGrace(now);
 };
 
+/**
+ * Streak after recording `date`. A completion for yesterday that arrives
+ * during the grace window credits the original date without resetting or
+ * double-counting a streak that already includes today.
+ */
+export const nextStreak = (
+  previousStreak: number,
+  lastDate: string | null,
+  date: string
+): number => {
+  if (lastDate === date) return Math.max(1, previousStreak);
+  if (lastDate === addDays(date, -1)) return previousStreak + 1;
+  if (lastDate === addDays(date, 1)) return Math.max(1, previousStreak);
+  return 1;
+};
+
 export const formatDateLabel = (key: string): string => {
   const date = parseDateKey(key);
   if (!date) return key;

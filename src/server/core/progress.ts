@@ -7,12 +7,13 @@ import type {
 import { MAX_ROUTE_LENGTH } from '../../shared/api';
 import {
   DIRECTION_LABELS,
+  parseDirections,
   replayRoute,
   type ContentPuzzle,
   type Direction,
 } from '../../shared/puzzle';
 import { solve } from '../../shared/solver';
-import { addDays, isDirectionValue } from '../../shared/daily';
+import { nextStreak } from '../../shared/daily';
 
 const WIPE_GUARD_MS = 60_000;
 const RATE_LIMIT_PER_HOUR = 900;
@@ -28,14 +29,8 @@ const wipeKey = (userId: string) => `wipe:${userId}`;
 const rateKey = (date: string, userId: string) => `rl:${date}:${userId}`;
 
 export const parseMoves = (value: unknown): Direction[] | null => {
-  if (!Array.isArray(value)) return null;
-  if (value.length > MAX_ROUTE_LENGTH) return null;
-  const moves: Direction[] = [];
-  for (const entry of value) {
-    if (!isDirectionValue(entry)) return null;
-    moves.push(entry);
-  }
-  return moves;
+  if (Array.isArray(value) && value.length > MAX_ROUTE_LENGTH) return null;
+  return parseDirections(value);
 };
 
 const toNumber = (value: string | undefined): number | null => {
@@ -238,15 +233,7 @@ export const completeDaily = async (
       const best = previousBest === null ? trace.length : Math.min(previousBest, trace.length);
       const lastDate = playerHash.lastDate ?? null;
       const previousStreak = toNumber(playerHash.streak) ?? 0;
-      let streak = 1;
-      if (lastDate === date) {
-        streak = Math.max(1, previousStreak);
-      } else if (lastDate === addDays(date, -1)) {
-        streak = previousStreak + 1;
-      } else if (lastDate === addDays(date, 1)) {
-        // Yesterday's grace completion arrives after today's solve.
-        streak = Math.max(1, previousStreak);
-      }
+      const streak = nextStreak(previousStreak, lastDate, date);
 
       await tx.multi();
       await tx.hSet(key, {

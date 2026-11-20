@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   move,
   openMarkers,
+  parseDirections,
   replayRoute,
   tipOf,
   validatePuzzle,
@@ -156,6 +157,17 @@ describe('membranes and tail timing', () => {
     assert.equal(stepBack.kind, 'moved');
     if (stepBack.kind !== 'moved') return;
     assert.equal(stepBack.body.length, 4);
+  });
+});
+
+describe('input parsing', () => {
+  it('accepts only the four direction words', () => {
+    assert.deepEqual(parseDirections(['up', 'left']), ['up', 'left']);
+    assert.deepEqual(parseDirections([]), []);
+    assert.equal(parseDirections(['up', 'diagonal']), null);
+    assert.equal(parseDirections(['Up']), null);
+    assert.equal(parseDirections('up'), null);
+    assert.equal(parseDirections([1, 2]), null);
   });
 });
 

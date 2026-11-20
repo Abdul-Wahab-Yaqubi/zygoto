@@ -61,6 +61,18 @@ export type RouteResult =
   | { kind: 'incomplete'; body: Body; length: number }
   | { kind: 'blocked'; body: Body; length: number; reason: BlockReason };
 
+export const parseDirections = (value: unknown): Direction[] | null => {
+  if (!Array.isArray(value)) return null;
+  const directions: Direction[] = [];
+  for (const entry of value) {
+    if (entry !== 'up' && entry !== 'down' && entry !== 'left' && entry !== 'right') {
+      return null;
+    }
+    directions.push(entry);
+  }
+  return directions;
+};
+
 export const RULES_VERSION = 1;
 export const CONTENT_VERSION = 1;
 

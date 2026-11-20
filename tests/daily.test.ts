@@ -10,6 +10,7 @@ import {
   dayNumber,
   formatDateLabel,
   isEligibleDate,
+  nextStreak,
   isDateKey,
   nextResetAt,
   parseDateKey,
@@ -92,5 +93,28 @@ describe('reset and grace window', () => {
     const noon = utc(2026, 11, 21, 12, 0);
     assert.equal(isEligibleDate('2026-11-20', noon), false);
     assert.equal(isEligibleDate('2026-11-21', noon), true);
+  });
+});
+
+describe('streaks', () => {
+  it('starts at one and increments on consecutive days', () => {
+    assert.equal(nextStreak(0, null, '2026-11-20'), 1);
+    assert.equal(nextStreak(1, '2026-11-20', '2026-11-21'), 2);
+    assert.equal(nextStreak(9, '2026-11-30', '2026-12-01'), 10);
+  });
+
+  it('does not double count a repeated completion', () => {
+    assert.equal(nextStreak(4, '2026-11-21', '2026-11-21'), 4);
+  });
+
+  it('resets after a missed day', () => {
+    assert.equal(nextStreak(7, '2026-11-19', '2026-11-21'), 1);
+  });
+
+  it('credits a grace-window yesterday without breaking today', () => {
+    // Today's completion arrived first, then yesterday's within the grace window.
+    assert.equal(nextStreak(6, '2026-11-21', '2026-11-20'), 6);
+    // The following day still extends the streak normally.
+    assert.equal(nextStreak(6, '2026-11-20', '2026-11-21'), 7);
   });
 });

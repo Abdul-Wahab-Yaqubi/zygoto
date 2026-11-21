@@ -2,7 +2,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type KeyboardEvent,
   type ReactNode,
   type TouchEvent as ReactTouchEvent,
 } from 'react';
@@ -22,7 +21,7 @@ import {
   type Puzzle,
 } from '../../shared/puzzle';
 import { solve, solveFrom } from '../../shared/solver';
-import type { EggMood } from '../lib/characters';
+import { markerName, type EggMood } from '../lib/characters';
 import { HintIcon, RestartIcon, UndoIcon } from './Icons';
 import { PuzzleBoard } from './PuzzleBoard';
 
@@ -42,22 +41,23 @@ type ChamberProps = {
 };
 
 const KEY_DIRECTIONS: Record<string, Direction | undefined> = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
+  arrowup: 'up',
+  arrowdown: 'down',
+  arrowleft: 'left',
+  arrowright: 'right',
   w: 'up',
   a: 'left',
   s: 'down',
   d: 'right',
-  W: 'up',
-  A: 'left',
-  S: 'down',
-  D: 'right',
 };
+
+const FUSION_MS = 1650;
 
 const dockLabel = (puzzle: Puzzle): string | null =>
   puzzle.goal.kind === 'fusion' ? cellLabel(puzzle.goal.dock) : null;
+
+const colourList = (markers: readonly ('A' | 'B' | 'C')[]): string =>
+  markers.map(markerName).join('/');
 
 const blockMessage = (
   reason: BlockReason,
@@ -73,7 +73,9 @@ const blockMessage = (
     case 'body':
       return 'The body is in the way — only the cell the tip leaves frees up.';
     case 'membrane':
-      return `Membrane ${reason.markers.join('/')} is closed. The tip is at ${cellLabel(
+      return `The ${colourList(
+        reason.markers
+      )} membrane is closed. The tip is at ${cellLabel(
         tip
       )}; it opens a gate only once it arrives.`;
     case 'egg-not-docked':
@@ -86,9 +88,9 @@ const blockMessage = (
 const arrivalMessage = (puzzle: Puzzle, body: Body): string | null => {
   const open = openMarkers(puzzle, tipOf(body));
   if (open.length === 0) return null;
-  return `Tip on receptor ${open.join('/')} — membrane ${open.join(
-    '/'
-  )} is open now. Get the head there.`;
+  return `Tip on the ${colourList(open)} receptor — the ${colourList(
+    open
+  )} membrane is open now. Get the head there.`;
 };
 
 type InitialState = {
@@ -152,9 +154,14 @@ export const Chamber = ({
   const [hintDirection, setHintDirection] = useState<Direction | null>(null);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [blockedPulse, setBlockedPulse] = useState(0);
+  const [fusing, setFusing] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const swipedAt = useRef(0);
+  const onSolvedRef = useRef(onSolved);
+  useEffect(() => {
+    onSolvedRef.current = onSolved;
+  }, [onSolved]);
 
   const body = session.bodies.at(-1) ?? puzzle.body;
   const moveCount = session.moves.length;
@@ -180,13 +187,8 @@ export const Chamber = ({
     onMovesChange?.(next.moves);
   };
 
-  const emitSolved = (moves: readonly Direction[]) => {
-    if (suppressSolved) return;
-    onSolved?.(moves);
-  };
-
   const play = (direction: Direction) => {
-    if (solved || locked) return;
+    if (session.won || locked) return;
     const outcome = move(puzzle, body, direction);
     if (outcome.kind === 'blocked') {
       setBlockedPulse((pulse) => pulse + 1);
@@ -207,6 +209,7 @@ export const Chamber = ({
     commit(next);
 
     if (outcome.kind === 'won') {
+      setFusing(true);
       setFeedback({
         tone: 'good',
         text:
@@ -214,7 +217,6 @@ export const Chamber = ({
             ? `Docked in ${next.moves.length} moves.`
             : `Through in ${next.moves.length} moves.`,
       });
-      emitSolved(moves);
       return;
     }
 
@@ -228,6 +230,49 @@ export const Chamber = ({
         )}. The tip trails three cells behind.`,
     });
   };
+
+  // A window-level listener keeps the keyboard working before the board has
+  // been clicked or tapped, which is the usual first thing a desktop player
+  // tries. The board's own handler is gone so a focused board cannot move twice.
+  const playRef = useRef(play);
+  useEffect(() => {
+    playRef.current = play;
+  });
+
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const direction = KEY_DIRECTIONS[event.key.toLowerCase()];
+      if (!direction) return;
+      event.preventDefault();
+      playRef.current(direction);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Let the head swim into the egg and become a zygote before the result sheet
+  // opens. `onSolved` is what the parent uses to show the result.
+  useEffect(() => {
+    if (!session.won || suppressSolved) return;
+    const moves = session.moves;
+    const timer = window.setTimeout(() => {
+      setFusing(false);
+      onSolvedRef.current?.(moves);
+    }, FUSION_MS);
+    return () => window.clearTimeout(timer);
+  }, [session.won, session.moves, suppressSolved]);
 
   const pickCell = (cell: Cell) => {
     // A swipe also ends on a cell; do not move twice for one gesture.
@@ -244,14 +289,6 @@ export const Chamber = ({
       });
       return;
     }
-    play(direction);
-  };
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.repeat) return;
-    const direction = KEY_DIRECTIONS[event.key];
-    if (!direction) return;
-    event.preventDefault();
     play(direction);
   };
 
@@ -282,6 +319,7 @@ export const Chamber = ({
     const bodies = session.bodies.slice(0, -1);
     const moves = session.moves.slice(0, -1);
     setHintDirection(null);
+    setFusing(false);
     commit({ bodies, moves, won: false });
     setFeedback({ tone: 'info', text: 'One move undone.' });
   };
@@ -289,6 +327,7 @@ export const Chamber = ({
   const restart = () => {
     setHintDirection(null);
     setHintsUsed(0);
+    setFusing(false);
     commit({ bodies: [puzzle.body], moves: [], won: false });
     setFeedback({ tone: 'info', text: 'Restarted. No penalty.' });
   };
@@ -324,7 +363,6 @@ export const Chamber = ({
           tabIndex={0}
           role="application"
           aria-label="Puzzle board. Arrow keys or W A S D move the head. Swipe or tap a cell next to the head on touch screens."
-          onKeyDown={onKeyDown}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
         >
@@ -335,6 +373,7 @@ export const Chamber = ({
             mood={mood}
             facing={facingOf(body)}
             onPick={pickCell}
+            fusing={fusing}
           />
           {overlay}
         </div>

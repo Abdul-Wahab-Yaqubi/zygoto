@@ -1,0 +1,805 @@
+/* ==========================================================================
+   Fun pass (2026-11-21b)
+   Rounded font, colour-only receptors, pearly sperm, a round white egg,
+   the fusion animation and the new result sheet. This file is imported after
+   index.css so it replaces the terminal-style chrome without rewriting the
+   prototype styles.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Fredoka';
+  src: url('/fonts/fredoka.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-round:
+    'Fredoka', ui-rounded, 'Segoe UI Rounded', 'Arial Rounded MT Bold',
+    'Trebuchet MS', system-ui, sans-serif;
+}
+
+body,
+button,
+a,
+input,
+textarea {
+  font-family: var(--font-round);
+}
+
+h1,
+h2,
+h3,
+.game-title,
+.win h2,
+.result-kicker {
+  font-family: var(--font-round);
+  font-weight: 600;
+}
+
+/* There are no terminal fonts left in the UI. */
+.tag,
+.eyebrow,
+.caption,
+.lesson-meta,
+.footer,
+.readout,
+.win-kicker,
+.save-indicator,
+.move-count,
+.practice-difficulty,
+.community-head,
+.histogram-row,
+.share-text,
+.countdown,
+.game-meta,
+.streak,
+.membrane-label,
+.receptor-label,
+.splash-note,
+.splash-membrane text,
+.splash-receptor-label {
+  font-family: var(--font-round);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- header: DAY n + a week of streak cells ---------- */
+
+.game-head {
+  display: block;
+  padding: 12px 0 4px;
+}
+
+.game-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.game-meta {
+  font-size: 10px;
+}
+
+.game-day {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.game-tools {
+  gap: 14px;
+}
+
+.game-tools .link-button {
+  font-size: 11.5px;
+}
+
+.week-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.week-row.is-compact {
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.week-dow {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.week-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px dashed #ead7e6;
+  border-radius: 50%;
+  background: #fffdf9;
+}
+
+.is-compact .week-cell {
+  width: 23px;
+  height: 23px;
+  border-width: 1.5px;
+}
+
+.week-cell.is-played {
+  border-style: solid;
+  border-color: #cbb2ee;
+  background: linear-gradient(180deg, #f7efff, #fff);
+}
+
+.week-cell.is-today {
+  box-shadow: 0 0 0 3px #ffd7e3;
+}
+
+.is-compact .week-cell.is-today {
+  box-shadow: 0 0 0 2px #ffd7e3;
+}
+
+.week-cell.is-future {
+  opacity: 0.42;
+}
+
+.week-cell .zygote-mark {
+  width: 88%;
+  height: 88%;
+}
+
+.week-cell .zygote-mark.is-forming {
+  animation: week-pop 0.85s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+
+@keyframes week-pop {
+  0% {
+    transform: scale(0) rotate(-24deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.18) rotate(4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+/* ---------- zygote vector ---------- */
+
+.zygote-corona-glow {
+  fill: #9fd4ff;
+  opacity: 0.2;
+}
+
+.zygote-corona {
+  fill: #c4e7ff;
+  stroke: #9fd4ff;
+  stroke-width: 0.8;
+  opacity: 0.72;
+}
+
+.zygote-core {
+  fill: #7b4bd8;
+  stroke: #4c25a3;
+  stroke-width: 1;
+}
+
+.zygote-texture {
+  fill: #4c25a3;
+  opacity: 0.34;
+}
+
+.zygote-shine {
+  fill: #ddccff;
+  opacity: 0.6;
+}
+
+.zygote-dot {
+  fill: #e4f6ff;
+  opacity: 0.9;
+}
+
+/* ---------- sperm: smaller pearly head, tapering body, glowing tip ---------- */
+
+.sperm-head-shell {
+  fill: url(#zf-head);
+  stroke: #e9b8c6;
+  stroke-width: 2;
+}
+
+.sperm-head-shine {
+  fill: #ffffff;
+  opacity: 0.9;
+}
+
+.sperm-eye {
+  fill: #2c1b3d;
+}
+
+.sperm-glint {
+  fill: #ffffff;
+}
+
+.sperm-blush {
+  fill: #ff9db4;
+  opacity: 0.75;
+}
+
+.sperm-smile {
+  fill: none;
+  stroke: #2c1b3d;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.body-line {
+  stroke: #ffd3dd;
+  stroke-width: 15;
+  opacity: 0.8;
+}
+
+.body-segment {
+  fill: url(#zf-head);
+  stroke: #eec9d4;
+  stroke-width: 1.6;
+}
+
+.body-segment-shine {
+  fill: #ffffff;
+  opacity: 0.85;
+}
+
+.segment-eye {
+  display: none;
+}
+
+.tail-tip-shell {
+  fill: url(#zf-tip);
+  stroke: #e8a900;
+  stroke-width: 1.6;
+}
+
+.tail-tip-core {
+  fill: #fff8d6;
+}
+
+.tip-sparkles {
+  fill: #ffe27a;
+}
+
+.tip-glow {
+  fill: #ffd85e;
+  opacity: 0.42;
+}
+
+.tip-signal {
+  stroke: #ffcf5c;
+}
+
+/* ---------- the round white egg ---------- */
+
+.egg-shell {
+  fill: url(#zf-egg);
+  stroke: #eccdd9;
+  stroke-width: 2;
+}
+
+.egg-freckles {
+  fill: #f3cddb;
+  opacity: 0.7;
+}
+
+.egg-eye {
+  fill: #2c1b3d;
+}
+
+.egg-glint {
+  fill: #ffffff;
+}
+
+.egg-blush {
+  fill: #ff9db4;
+  opacity: 0.58;
+}
+
+.egg-eye-line {
+  fill: none;
+  stroke: #2c1b3d;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.egg-mouth {
+  fill: none;
+  stroke: #2c1b3d;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.egg-mouth-open {
+  fill: #ffb3c6;
+  stroke: #2c1b3d;
+  stroke-width: 1.8;
+}
+
+.egg-brow {
+  stroke: #2c1b3d;
+  stroke-width: 2;
+}
+
+.egg-heart {
+  fill: #ff6b8b;
+}
+
+.egg-sparkles {
+  fill: #ffcf5c;
+}
+
+/* ---------- fusion: head in, zygote out ---------- */
+
+.egg-fusing .egg-bob {
+  animation: egg-squish 1.1s ease-in-out both;
+}
+
+@keyframes egg-squish {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.08);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+}
+
+.fusion-head {
+  animation: fuse-head 900ms cubic-bezier(0.5, 0, 0.35, 1) forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes fuse-head {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  65% {
+    transform: translate(var(--fx), var(--fy)) scale(0.6);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--fx), var(--fy)) scale(0.12);
+    opacity: 0;
+  }
+}
+
+.fusion-zygote {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zygote-pop 820ms 620ms cubic-bezier(0.18, 1.6, 0.35, 1) forwards;
+}
+
+@keyframes zygote-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- closable result sheet ---------- */
+
+.result-overlay {
+  z-index: 40;
+  align-items: center;
+  overflow: auto;
+  padding: 16px;
+  background: #2c1b3db0;
+  backdrop-filter: blur(4px);
+}
+
+.result-sheet {
+  position: relative;
+  width: min(100%, 450px);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 26px 22px 22px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #fffdf8 0%, #fff4f8 100%);
+  box-shadow:
+    0 0 0 5px #ffffff inset,
+    0 24px 60px -16px #2c1b3dcc,
+    0 2px 0 #ffffff;
+  text-align: center;
+  animation: sheet-in 0.3s ease-out;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sheet-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #f0dfe8;
+  background: #ffffff;
+  color: var(--ink-soft);
+}
+
+.result-kicker {
+  margin: 2px 0 12px;
+  padding: 0 38px;
+  text-wrap: balance;
+  font-size: clamp(28px, 8vw, 42px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: #ff5f86;
+  text-shadow:
+    0 2px 0 #ffffff,
+    0 5px 0 #ffd6e0;
+}
+
+.result-week {
+  justify-content: center;
+  margin: 0 0 14px;
+}
+
+.result-moves {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+.result-moves strong {
+  font-size: 30px;
+  color: var(--ink);
+}
+
+.result-day {
+  font-size: 14px;
+  color: var(--ink-faint);
+}
+
+.result-note {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.result-retry {
+  margin-bottom: 10px;
+}
+
+/* route bars */
+
+.route-bars {
+  margin: 0 0 16px;
+  padding: 12px 14px 8px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #f3e2ec inset;
+  text-align: left;
+}
+
+.route-row {
+  display: grid;
+  grid-template-columns: 38px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0;
+  font-size: 12px;
+}
+
+.route-label {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.route-track {
+  position: relative;
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+  background: #f6edf5;
+}
+
+.route-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+.route-fill-best {
+  background: linear-gradient(90deg, #8fe3d0, #4fd1b0);
+}
+
+.route-fill-you {
+  background: linear-gradient(90deg, #ffb3c6, #ff5f86);
+}
+
+.route-optimal-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 2px;
+  background: #7b4bd8;
+  opacity: 0.7;
+}
+
+.route-value {
+  text-align: right;
+  font-weight: 600;
+}
+
+.route-caption {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+}
+
+/* 3D pill buttons */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font-round);
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    filter 0.12s ease;
+}
+
+.pill .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.pill:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.pill-pink {
+  background: linear-gradient(180deg, #ff9ab1 0%, #ff5f86 100%);
+  box-shadow:
+    0 4px 0 #d94f70,
+    0 10px 20px -10px #ff5f8666;
+}
+
+.pill-pink:active:not(:disabled) {
+  box-shadow: 0 1px 0 #d94f70;
+}
+
+.pill-grape {
+  background: linear-gradient(180deg, #c3a1ff 0%, #9a5cff 100%);
+  box-shadow:
+    0 4px 0 #7134d6,
+    0 10px 20px -10px #9a5cff66;
+}
+
+.pill-grape:active:not(:disabled) {
+  box-shadow: 0 1px 0 #7134d6;
+}
+
+.pill-small {
+  min-height: 40px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+
+.result-primary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+
+.see-details-chevron {
+  transition: transform 0.2s ease;
+}
+
+.see-details.is-open .see-details-chevron {
+  transform: rotate(90deg);
+}
+
+.result-details {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #f7effd;
+  box-shadow: 0 0 0 1px #ecdff8 inset;
+  text-align: left;
+  animation: details-in 0.25s ease-out;
+}
+
+@keyframes details-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-details-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.result-details .community {
+  margin: 0 0 12px;
+  background: #ffffff;
+}
+
+.result-details .share-row {
+  margin-bottom: 0;
+}
+
+.result-details .share-text {
+  margin: 10px 0 12px;
+  border-color: #e3d3f3;
+  background: #ffffff;
+}
+
+.result-details .result-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.result-details .countdown {
+  margin: 0;
+}
+
+.result-fab {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 30;
+  transform: translateX(-50%);
+}
+
+/* ---------- back to the daily chamber ---------- */
+
+.back-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 0;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid #f0dfe8;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink-soft);
+  font-family: var(--font-round);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 0 #f3e2ec;
+}
+
+.back-bar:hover {
+  color: var(--coral);
+  border-color: #ffc2d2;
+}
+
+.back-bar .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- rounder legacy win card ---------- */
+
+.win {
+  border-radius: 24px;
+}
+
+.win-kicker {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #ff5f86;
+  text-shadow: 0 2px 0 #ffffff;
+}
+
+.win h2 {
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.practice-difficulty,
+.community-head,
+.histogram-row,
+.countdown,
+.share-text {
+  text-transform: none;
+}
+
+@media (max-width: 620px) {
+  .game-day {
+    font-size: 16px;
+  }
+  .game-tools {
+    gap: 10px;
+  }
+  .game-tools .link-button {
+    font-size: 11px;
+  }
+  .week-cell {
+    width: 27px;
+    height: 27px;
+  }
+  .is-compact .week-cell {
+    width: 21px;
+    height: 21px;
+  }
+  .result-sheet {
+    padding: 24px 16px 18px;
+    border-radius: 24px;
+  }
+  .result-primary-actions .pill {
+    flex: 1 1 auto;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+}

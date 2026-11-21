@@ -1,4 +1,5 @@
 import './index.css';
+import './fun.css';
 import { useEffect, useState } from 'react';
 import { requestExpandedMode } from '@devvit/web/client';
 import { createRoot } from 'react-dom/client';

@@ -1,4 +1,5 @@
-import type { Body, Cell, Direction, Membrane, Puzzle } from '../../shared/puzzle';
+import type { CSSProperties } from 'react';
+import type { Body, Cell, Direction, Marker, Membrane, Puzzle } from '../../shared/puzzle';
 import {
   cellKey,
   cellLabel,
@@ -7,8 +8,13 @@ import {
   step,
   tipOf,
 } from '../../shared/puzzle';
-import { BodySegment, EggFace, SpermHead, TailTip } from './Characters';
-import { MARKER_COLORS, lookToward, type EggMood } from '../lib/characters';
+import { BodySegment, EggFace, SpermHead, TailTip, Zygote } from './Characters';
+import {
+  MARKER_COLORS,
+  lookToward,
+  markerName,
+  type EggMood,
+} from '../lib/characters';
 
 const CELL = 64;
 const GAP = 2;
@@ -20,6 +26,7 @@ type PuzzleBoardProps = {
   mood: EggMood;
   facing: Direction;
   onPick: (cell: Cell) => void;
+  fusing?: boolean;
 };
 
 const centerOf = (cell: Cell) => ({
@@ -34,6 +41,47 @@ const FACING_VECTOR: Record<Direction, { x: number; y: number }> = {
   right: { x: 1, y: 0 },
 };
 
+/**
+ * Receptors carry no letters. A red / blue / purple gem identifies each one,
+ * and the shape gives a second cue for colour-blind players.
+ */
+const MarkerGem = ({
+  marker,
+  x,
+  y,
+  size = 4.2,
+}: {
+  marker: Marker;
+  x: number;
+  y: number;
+  size?: number;
+}) => {
+  const color = MARKER_COLORS[marker];
+  if (marker === 'B') {
+    return (
+      <rect
+        x={x - size}
+        y={y - size}
+        width={size * 2}
+        height={size * 2}
+        transform={`rotate(45 ${x} ${y})`}
+        fill={color}
+      />
+    );
+  }
+  if (marker === 'C') {
+    return (
+      <polygon
+        points={`${x},${y - size} ${x + size},${y + size * 0.8} ${
+          x - size
+        },${y + size * 0.8}`}
+        fill={color}
+      />
+    );
+  }
+  return <circle cx={x} cy={y} r={size} fill={color} />;
+};
+
 export const PuzzleBoard = ({
   puzzle,
   body,
@@ -41,6 +89,7 @@ export const PuzzleBoard = ({
   mood,
   facing,
   onPick,
+  fusing = false,
 }: PuzzleBoardProps) => {
   const head = body[0];
   const tip = tipOf(body);
@@ -49,7 +98,7 @@ export const PuzzleBoard = ({
   const hintTarget = hintDirection ? step(head, hintDirection) : null;
   const wallKeys = new Set(puzzle.walls.map(cellKey));
 
-  const receptorMarkers = new Map<string, string[]>();
+  const receptorMarkers = new Map<string, Marker[]>();
   for (const receptor of puzzle.receptors) {
     const key = cellKey(receptor.cell);
     receptorMarkers.set(key, [
@@ -71,7 +120,9 @@ export const PuzzleBoard = ({
       : puzzle.receptors
           .map(
             (receptor) =>
-              `${receptor.marker} ${open.includes(receptor.marker) ? 'open' : 'closed'}`
+              `${markerName(receptor.marker)} ${
+                open.includes(receptor.marker) ? 'open' : 'closed'
+              }`
           )
           .join(', ');
 
@@ -83,7 +134,7 @@ export const PuzzleBoard = ({
     const reach = CELL * 0.37;
     const isOpen = open.includes(membrane.marker);
     const color = MARKER_COLORS[membrane.marker];
-    // Sit the badge a quarter of the way along the edge so it never lands on
+    // Sit the gem a quarter of the way along the edge so it never lands on
     // the egg or a receptor sharing the cell.
     const badge = { x: a.x + (b.x - a.x) * 0.28, y: a.y + (b.y - a.y) * 0.28 };
 
@@ -101,9 +152,7 @@ export const PuzzleBoard = ({
           y2={vertical ? mid.y + reach : mid.y}
         />
         <circle className="membrane-badge" cx={badge.x} cy={badge.y} r={10} />
-        <text className="membrane-label" x={badge.x} y={badge.y + 3.5}>
-          {membrane.marker}
-        </text>
+        <MarkerGem marker={membrane.marker} x={badge.x} y={badge.y} size={4.2} />
       </g>
     );
   };
@@ -118,6 +167,12 @@ export const PuzzleBoard = ({
   const headLook = { x: facingVector.x * 2.2, y: facingVector.y * 2.2 };
   const eggLook = lookToward(eggPoint ?? headPoint, headPoint);
   const tipPoint = centerOf(tip);
+  const fusionStyle = eggPoint
+    ? ({
+        '--fx': `${eggPoint.x - headPoint.x}px`,
+        '--fy': `${eggPoint.y - headPoint.y}px`,
+      } as CSSProperties)
+    : undefined;
 
   return (
     <svg
@@ -130,12 +185,14 @@ export const PuzzleBoard = ({
     >
       <defs>
         <linearGradient id="zf-head" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0%" stopColor="#ffa07a" />
-          <stop offset="100%" stopColor="#ff5f8d" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="65%" stopColor="#fff7f1" />
+          <stop offset="100%" stopColor="#ffe4dc" />
         </linearGradient>
         <linearGradient id="zf-egg" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0%" stopColor="#d7fff2" />
-          <stop offset="100%" stopColor="#6fdec4" />
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="70%" stopColor="#fffafc" />
+          <stop offset="100%" stopColor="#ffe9f1" />
         </linearGradient>
         <linearGradient id="zf-dock" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#ffe9a8" />
@@ -143,7 +200,17 @@ export const PuzzleBoard = ({
         </linearGradient>
         <radialGradient id="zf-tip" cx="0.35" cy="0.3" r="0.9">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#ffe27a" />
+          <stop offset="100%" stopColor="#ffd75e" />
+        </radialGradient>
+        <radialGradient id="zf-zygote-corona" cx="0.4" cy="0.35" r="0.75">
+          <stop offset="0%" stopColor="#e7f8ff" stopOpacity="0.95" />
+          <stop offset="70%" stopColor="#9fd4ff" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#8bbdff" stopOpacity="0.15" />
+        </radialGradient>
+        <radialGradient id="zf-zygote-core" cx="0.36" cy="0.3" r="0.8">
+          <stop offset="0%" stopColor="#a97bff" />
+          <stop offset="55%" stopColor="#7b4bd8" />
+          <stop offset="100%" stopColor="#4c25a3" />
         </radialGradient>
       </defs>
 
@@ -189,42 +256,38 @@ export const PuzzleBoard = ({
               <g key={key}>
                 {markers.length > 0 && (
                   <>
-                    {markers.map((marker, index) => (
-                      <g
-                        key={marker}
-                        className="receptor"
-                        style={{
-                          color:
-                            MARKER_COLORS[
-                              marker as keyof typeof MARKER_COLORS
-                            ] ?? '#a97bff',
-                        }}
-                      >
-                        <circle
-                          className="receptor-ring"
-                          cx={point.x + (index - (markers.length - 1) / 2) * 10}
-                          cy={point.y + 20}
-                          r={7}
-                        />
-                        <text
-                          className="receptor-label"
-                          x={point.x + (index - (markers.length - 1) / 2) * 10}
-                          y={point.y + 23.5}
+                    {markers.map((marker, index) => {
+                      const gemX =
+                        point.x + (index - (markers.length - 1) / 2) * 14;
+                      const gemY = point.y + 20;
+                      return (
+                        <g
+                          key={marker}
+                          className="receptor"
+                          style={{ color: MARKER_COLORS[marker] }}
                         >
-                          {marker}
-                        </text>
-                      </g>
-                    ))}
+                          <circle
+                            className="receptor-ring"
+                            cx={gemX}
+                            cy={gemY}
+                            r={8}
+                          />
+                          <MarkerGem
+                            marker={marker}
+                            x={gemX}
+                            y={gemY}
+                            size={3.6}
+                          />
+                        </g>
+                      );
+                    })}
                     <circle
                       className="receptor-halo"
                       cx={point.x}
                       cy={point.y}
                       r={27}
                       style={{
-                        stroke:
-                          MARKER_COLORS[
-                            markers[0] as keyof typeof MARKER_COLORS
-                          ] ?? '#a97bff',
+                        stroke: MARKER_COLORS[markers[0] ?? 'A'],
                       }}
                     />
                   </>
@@ -269,23 +332,25 @@ export const PuzzleBoard = ({
 
       {puzzle.membranes.map(drawMembrane)}
 
-      {legal.map((direction) => {
-        const target = step(head, direction);
-        const point = centerOf(target);
-        const hinted =
-          hintTarget !== null &&
-          hintTarget.x === target.x &&
-          hintTarget.y === target.y;
-        return (
-          <circle
-            key={`legal-${direction}`}
-            className={hinted ? 'legal-dot is-hinted' : 'legal-dot'}
-            cx={point.x}
-            cy={point.y}
-            r={hinted ? 9 : 4}
-          />
-        );
-      })}
+      {!fusing
+        ? legal.map((direction) => {
+            const target = step(head, direction);
+            const point = centerOf(target);
+            const hinted =
+              hintTarget !== null &&
+              hintTarget.x === target.x &&
+              hintTarget.y === target.y;
+            return (
+              <circle
+                key={`legal-${direction}`}
+                className={hinted ? 'legal-dot is-hinted' : 'legal-dot'}
+                cx={point.x}
+                cy={point.y}
+                r={hinted ? 9 : 4}
+              />
+            );
+          })
+        : null}
 
       {open.length > 0 && (
         <circle
@@ -298,21 +363,38 @@ export const PuzzleBoard = ({
 
       <polyline className="body-line" points={path} />
 
-      <BodySegment x={centerOf(body[1]).x} y={centerOf(body[1]).y} />
-      <BodySegment x={centerOf(body[2]).x} y={centerOf(body[2]).y} />
+      <BodySegment x={centerOf(body[1]).x} y={centerOf(body[1]).y} size={12.5} />
+      <BodySegment x={centerOf(body[2]).x} y={centerOf(body[2]).y} size={9.5} />
 
       <TailTip x={tipPoint.x} y={tipPoint.y} ready={open.length > 0} />
 
-      <SpermHead x={headPoint.x} y={headPoint.y} look={headLook} />
-
       {eggPoint ? (
-        <EggFace
-          x={eggPoint.x}
-          y={eggPoint.y + 1}
-          mood={mood}
-          look={eggLook}
-        />
+        <g className={fusing ? 'egg-fusing' : undefined}>
+          <EggFace
+            x={eggPoint.x}
+            y={eggPoint.y + 1}
+            mood={fusing ? 'happy' : mood}
+            look={eggLook}
+          />
+        </g>
       ) : null}
+
+      {fusing && eggPoint ? (
+        <g className="fusion">
+          <g transform={`translate(${headPoint.x} ${headPoint.y})`}>
+            <g className="fusion-head" style={fusionStyle}>
+              <SpermHead x={0} y={0} look={{ x: 0, y: 1.5 }} />
+            </g>
+          </g>
+          <g transform={`translate(${eggPoint.x} ${eggPoint.y})`}>
+            <g className="fusion-zygote">
+              <Zygote r={19} />
+            </g>
+          </g>
+        </g>
+      ) : (
+        <SpermHead x={headPoint.x} y={headPoint.y} look={headLook} />
+      )}
 
       {xAxis.map((x) => (
         <g key={`hit-${x}`}>

@@ -57,9 +57,16 @@ const announceContentUpdate = async (
     const text = [
       `**Chamber update — content ${stamp}**`,
       '',
-      `Today’s board is now **${board.title}** (${board.width}×${board.height}, ${
+      `Today’s board is **${board.title}** (${board.width}×${board.height}, ${
         board.membranes.length
       } membranes, ${board.difficulty}).`,
+      '',
+      '- The header shows **DAY n** and a week of streak cells that fill with a zygote when you finish.',
+      '- Membranes are identified by colour — red, blue and purple — with no letter tags.',
+      '- The egg is a round white ball, the sperm head is smaller, every body cell is smaller than the last, and the tail tip glows.',
+      '- Fusion plays as a short animation before the result sheet opens; the sheet has a close button and can be reopened with **See result**.',
+      '- Arrow keys and **WASD** now work without clicking the board first, alongside swipe and the on-screen pad.',
+      '',
       'Routes and results saved against the earlier version of this day were cleared, so nobody carries a stale finish. Undo and restart stay free.',
     ].join('\n');
     await reddit.submitComment({

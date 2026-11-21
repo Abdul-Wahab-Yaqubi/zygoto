@@ -17,61 +17,65 @@ export const SpermHead = ({
   <g transform={`translate(${x} ${y})`} className="sperm-head">
     <ellipse
       className="sperm-head-shell"
-      rx={19}
-      ry={17.5}
-      strokeWidth={2.5}
+      rx={17.5}
+      ry={15.5}
+      strokeWidth={2.2}
     />
-    <ellipse cx={-6.5} cy={-4} rx={5.6} ry={6.6} className="sperm-eye" />
-    <ellipse cx={6.5} cy={-4} rx={5.6} ry={6.6} className="sperm-eye" />
-    <circle cx={-6.5 + look.x} cy={-4 + look.y} r={3} className="sperm-pupil" />
-    <circle cx={6.5 + look.x} cy={-4 + look.y} r={3} className="sperm-pupil" />
-    <circle cx={-13} cy={4} r={3.2} className="sperm-blush" />
-    <circle cx={13} cy={4} r={3.2} className="sperm-blush" />
-    <path d="M -4.5 6.5 Q 0 10 4.5 6.5" className="sperm-smile" />
+    <ellipse className="sperm-head-shine" cx={-6} cy={-7} rx={7.4} ry={4.4} />
+    <ellipse cx={-5.6} cy={-2.4} rx={3.4} ry={4.3} className="sperm-eye" />
+    <ellipse cx={5.6} cy={-2.4} rx={3.4} ry={4.3} className="sperm-eye" />
+    <circle cx={-6.6 + look.x * 0.5} cy={-3.6 + look.y * 0.5} r={1.25} className="sperm-glint" />
+    <circle cx={4.6 + look.x * 0.5} cy={-3.6 + look.y * 0.5} r={1.25} className="sperm-glint" />
+    <circle cx={-11.6} cy={4.6} r={3.4} className="sperm-blush" />
+    <circle cx={11.6} cy={4.6} r={3.4} className="sperm-blush" />
+    <path d="M -4 6.6 Q 0 10 4 6.6" className="sperm-smile" />
   </g>
 );
 
-/** One of the two middle body cells. A sleepy little passenger. */
-export const BodySegment = ({ x, y }: { x: number; y: number }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <rect
-      className="body-segment"
-      x={-14}
-      y={-14}
-      width={28}
-      height={28}
-      rx={11}
+/** One of the two middle body cells. Each one is smaller than the last. */
+export const BodySegment = ({
+  x,
+  y,
+  size,
+}: {
+  x: number;
+  y: number;
+  size: number;
+}) => (
+  <g transform={`translate(${x} ${y})`} className="body-segment-group">
+    <circle className="body-segment" r={size} />
+    <ellipse
+      className="body-segment-shine"
+      cx={-size * 0.32}
+      cy={-size * 0.42}
+      rx={size * 0.34}
+      ry={size * 0.22}
     />
-    <path d="M -6 -2 q 3 -3.5 6 0" className="segment-eye" />
-    <path d="M 1 -2 q 3 -3.5 6 0" className="segment-eye" />
   </g>
 );
 
-/** The tail tip: the key. Glows while it stands on a receptor. */
+/** The tail tip: the key. It glows while it stands on a receptor. */
 export const TailTip = ({ x, y, ready }: { x: number; y: number; ready: boolean }) => (
   <g
     transform={`translate(${x} ${y})`}
     className={ready ? 'tail-tip is-ready' : 'tail-tip'}
   >
-    {ready ? <circle r={24} className="tip-glow" /> : null}
-    <rect
-      className="tail-tip-shell"
-      x={-12}
-      y={-12}
-      width={24}
-      height={24}
-      rx={6}
-      transform="rotate(45)"
-    />
-    <circle cx={-3.2} cy={-1.5} r={1.7} className="tip-eye" />
-    <circle cx={3.2} cy={-1.5} r={1.7} className="tip-eye" />
-    <path d="M -2.6 2.6 Q 0 4.6 2.6 2.6" className="tip-smile" />
+    {ready ? <circle r={19} className="tip-glow" /> : null}
+    <circle r={ready ? 9 : 7.5} className="tail-tip-shell" />
+    <circle r={3} className="tail-tip-core" />
+    {ready ? (
+      <g className="tip-sparkles">
+        <circle cx={13} cy={-11} r={1.8} />
+        <circle cx={-13} cy={-8} r={1.3} />
+        <circle cx={10} cy={12} r={1.2} />
+      </g>
+    ) : null}
   </g>
 );
 
 /**
- * The egg. Eyes track the head; the face changes when a membrane is open, when
- * a move is refused, and when the zygote forms.
+ * The egg. A round, soft white ball with pink cheeks. Eyes track the head; the
+ * face changes when a membrane is open, when a move is refused, and on fusion.
  */
 export const EggFace = ({
   x,
@@ -88,40 +92,44 @@ export const EggFace = ({
     <g className="egg-bob">
       {mood === 'happy' ? (
         <g className="egg-sparkles">
-          <path d="M -30 -22 l 3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 z" />
-          <path d="M 28 -26 l 2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2 z" />
-          <circle cx={32} cy={10} r={2.4} />
-          <circle cx={-33} cy={6} r={2} />
+          <path d="M -33 -23 l 3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 z" />
+          <path d="M 30 -26 l 2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2 z" />
+          <circle cx={34} cy={10} r={2.2} />
+          <circle cx={-35} cy={7} r={1.9} />
         </g>
       ) : null}
-      <path
-        className="egg-shell"
-        d="M 0 -27 C 15 -27 23 -14 23 2 C 23 18 13 27 0 27 C -13 27 -23 18 -23 2 C -23 -14 -15 -27 0 -27 Z"
-      />
-      <ellipse cx={0} cy={-24} rx={10} ry={4} className="egg-shine" />
-      <circle cx={-15} cy={9} r={4.4} className="egg-blush" />
-      <circle cx={15} cy={9} r={4.4} className="egg-blush" />
+      <circle className="egg-shell" r={26} />
+      <ellipse className="egg-shine" cx={-8} cy={-12} rx={8.5} ry={5} />
+      <g className="egg-freckles">
+        <circle cx={-16} cy={-14} r={1.5} />
+        <circle cx={17} cy={-9} r={1.3} />
+        <circle cx={11} cy={18} r={1.4} />
+        <circle cx={-12} cy={17} r={1.2} />
+        <circle cx={21} cy={5} r={1} />
+      </g>
+      <circle cx={-14} cy={8} r={5.2} className="egg-blush" />
+      <circle cx={14} cy={8} r={5.2} className="egg-blush" />
 
       {mood === 'happy' ? (
         <>
-          <path d="M -13 -3 q 5 -6 10 0" className="egg-eye-line" />
-          <path d="M 3 -3 q 5 -6 10 0" className="egg-eye-line" />
+          <path d="M -13 -4 q 5 -6 10 0" className="egg-eye-line" />
+          <path d="M 3 -4 q 5 -6 10 0" className="egg-eye-line" />
         </>
       ) : (
         <>
-          <ellipse cx={-7} cy={-3} rx={5.4} ry={6.4} className="egg-eye" />
-          <ellipse cx={7} cy={-3} rx={5.4} ry={6.4} className="egg-eye" />
+          <ellipse cx={-7.5} cy={-3} rx={4.5} ry={5.4} className="egg-eye" />
+          <ellipse cx={7.5} cy={-3} rx={4.5} ry={5.4} className="egg-eye" />
           <circle
-            cx={-7 + look.x}
-            cy={-3 + look.y}
-            r={2.9}
-            className="egg-pupil"
+            cx={-8.4 + look.x * 0.6}
+            cy={-4.4 + look.y * 0.6}
+            r={1.55}
+            className="egg-glint"
           />
           <circle
-            cx={7 + look.x}
-            cy={-3 + look.y}
-            r={2.9}
-            className="egg-pupil"
+            cx={6.6 + look.x * 0.6}
+            cy={-4.4 + look.y * 0.6}
+            r={1.55}
+            className="egg-glint"
           />
         </>
       )}
@@ -130,25 +138,88 @@ export const EggFace = ({
         <>
           <path d="M -13 -12 l 7 4" className="egg-brow" />
           <path d="M 13 -12 l -7 4" className="egg-brow" />
-          <path d="M -5 11 q 5 -4 10 0" className="egg-mouth" />
+          <path d="M -5 10 q 2.5 -3 5 0 q 2.5 3 5 0" className="egg-mouth" />
           <path d="M 19 -14 q 4 6 0 9 q -4 -3 0 -9 z" className="egg-sweat" />
         </>
       ) : null}
       {mood === 'waiting' ? (
-        <ellipse cx={0} cy={11} rx={4} ry={5} className="egg-mouth-open" />
+        <ellipse cx={0} cy={10.5} rx={3.6} ry={4.6} className="egg-mouth-open" />
       ) : null}
       {mood === 'idle' ? (
-        <path d="M -5 9 q 5 5 10 0" className="egg-mouth" />
+        <path d="M -4 8 q 4 4 8 0" className="egg-mouth" />
       ) : null}
       {mood === 'happy' ? (
         <>
-          <path d="M -8 8 q 8 9 16 0" className="egg-mouth" />
+          <path d="M -7 7 q 7 9 14 0" className="egg-mouth" />
           <path
-            d="M 24 -18 q 6 -2 6 4 q 0 5 -6 4 q -5 -4 0 -8 z"
+            d="M 25 -19 q 6 -2 6 4 q 0 5 -6 4 q -5 -4 0 -8 z"
             className="egg-heart"
           />
         </>
       ) : null}
     </g>
   </g>
+);
+
+/**
+ * A formed zygote: a deep purple core inside a pale blue corona, matching the
+ * reference art. Used by the fusion animation and the streak week.
+ */
+export const Zygote = ({
+  x = 0,
+  y = 0,
+  r = 18,
+  className = '',
+}: {
+  x?: number;
+  y?: number;
+  r?: number;
+  className?: string;
+}) => (
+  <g
+    transform={`translate(${x} ${y})`}
+    className={`zygote ${className}`.trim()}
+  >
+    <circle className="zygote-corona-glow" r={r * 1.62} />
+    <circle className="zygote-corona" r={r * 1.42} />
+    <circle className="zygote-core" r={r} />
+    <g className="zygote-texture">
+      <circle cx={-r * 0.34} cy={-r * 0.32} r={r * 0.18} />
+      <circle cx={r * 0.28} cy={-r * 0.42} r={r * 0.12} />
+      <circle cx={r * 0.42} cy={r * 0.18} r={r * 0.16} />
+      <circle cx={-r * 0.12} cy={r * 0.46} r={r * 0.11} />
+      <circle cx={-r * 0.5} cy={r * 0.08} r={r * 0.09} />
+      <circle cx={r * 0.05} cy={-r * 0.05} r={r * 0.08} />
+    </g>
+    <ellipse
+      className="zygote-shine"
+      cx={-r * 0.34}
+      cy={-r * 0.42}
+      rx={r * 0.34}
+      ry={r * 0.2}
+    />
+    <circle className="zygote-dot" cx={r * 1.32} cy={-r * 0.9} r={r * 0.09} />
+    <circle className="zygote-dot" cx={-r * 1.24} cy={r * 0.72} r={r * 0.07} />
+  </g>
+);
+
+/** Small standalone zygote for the header and result streak cells. */
+export const ZygoteMark = ({ className = '' }: { className?: string }) => (
+  <svg
+    className={`zygote-mark ${className}`.trim()}
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <circle className="zygote-corona-glow" cx={12} cy={12} r={10.4} />
+    <circle className="zygote-corona" cx={12} cy={12} r={9.2} />
+    <circle className="zygote-core" cx={12} cy={12} r={6.3} />
+    <g className="zygote-texture">
+      <circle cx={9.8} cy={9.6} r={1.1} />
+      <circle cx={14.1} cy={10.2} r={0.8} />
+      <circle cx={14.4} cy={13.6} r={1} />
+      <circle cx={10.4} cy={14.6} r={0.7} />
+    </g>
+    <ellipse className="zygote-shine" cx={9.7} cy={9.3} rx={2.2} ry={1.2} />
+  </svg>
 );

@@ -1,12 +1,22 @@
 import { useEffect, useState } from 'react';
 import { navigateTo, showLoginPrompt, showShareSheet, showToast } from '@devvit/web/client';
 import type { CommunitySummary } from '../../shared/api';
-import { countdownLabel, formatDateLabel } from '../../shared/daily';
+import { countdownLabel } from '../../shared/daily';
 import type { Puzzle } from '../../shared/puzzle';
 import {
   completeFailureCopy,
   type CompleteFailure,
 } from '../../shared/complete-failure';
+import {
+  ChevronIcon,
+  CloseIcon,
+  CopyIcon,
+  DiscussIcon,
+  PracticeIcon,
+  RetryIcon,
+  ShareIcon,
+} from './Icons';
+import { StreakWeek } from './StreakWeek';
 
 export type ResultStatus = 'verified' | 'pending' | 'failed' | 'local';
 
@@ -30,6 +40,7 @@ type ResultCardProps = {
   onRetry: () => void;
   onRefine: () => void;
   onPractice: () => void;
+  onClose: () => void;
 };
 
 const countdownFor = (resetAt: string | null): string | null => {
@@ -63,10 +74,6 @@ const Histogram = ({ community }: { community: CommunitySummary | null }) => {
     <div className="community">
       <div className="community-head">
         <span>Route lengths today</span>
-        <span>
-          {community.finishers}{' '}
-          {community.finishers === 1 ? 'finisher' : 'finishers'}
-        </span>
       </div>
       <ul className="histogram" aria-label="Anonymous route length distribution">
         {community.buckets.map((bucket) => (
@@ -83,9 +90,50 @@ const Histogram = ({ community }: { community: CommunitySummary | null }) => {
           </li>
         ))}
       </ul>
-      {community.yourBest !== null && (
-        <p className="community-you">Your best: {community.yourBest} moves.</p>
-      )}
+    </div>
+  );
+};
+
+const RouteBars = ({
+  length,
+  best,
+  optimal,
+}: {
+  length: number;
+  best: number;
+  optimal: number;
+}) => {
+  const scale = Math.max(length, best, optimal, 1);
+  const optimalAt = Math.round((optimal / scale) * 100);
+  return (
+    <div className="route-bars" aria-label={`Your route ${length} moves, best ${best}, shortest ${optimal}`}>
+      <div className="route-row">
+        <span className="route-label">Best</span>
+        <span className="route-track">
+          <span
+            className="route-fill route-fill-best"
+            style={{ width: `${Math.max(4, Math.round((best / scale) * 100))}%` }}
+          />
+        </span>
+        <span className="route-value">{best}</span>
+      </div>
+      <div className="route-row">
+        <span className="route-label">You</span>
+        <span className="route-track">
+          <span
+            className="route-fill route-fill-you"
+            style={{ width: `${Math.max(4, Math.round((length / scale) * 100))}%` }}
+          />
+          {length > optimal ? (
+            <span className="route-optimal-mark" style={{ left: `${optimalAt}%` }} />
+          ) : null}
+        </span>
+        <span className="route-value">{length}</span>
+      </div>
+      <p className="route-caption">
+        Shortest route: {optimal} moves
+        {length === optimal ? ' · you found it' : ''}
+      </p>
     </div>
   );
 };
@@ -110,16 +158,18 @@ export const ResultCard = ({
   onRetry,
   onRefine,
   onPractice,
+  onClose,
 }: ResultCardProps) => {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const countdown = useCountdown(resetAt);
 
-  const isOptimal = length === optimal;
+  const best = community?.yourBest ?? length;
   const failureCopy = failure ? completeFailureCopy(failure) : null;
   const shareText = `Zygot Former · ${
-    date ? formatDateLabel(date) : 'daily'
-  }${dayNumber ? ` · Day ${dayNumber}` : ''} · formed in ${length} moves${
-    isOptimal ? ' · shortest possible' : ''
+    dayNumber ? `Day ${dayNumber}` : 'daily'
+  } · formed in ${length} moves${
+    length === optimal ? ' · shortest possible' : ''
   }${streak > 0 ? ` · ${streak}-day streak` : ''}${
     archive ? ' · archive' : ''
   }`;
@@ -144,80 +194,119 @@ export const ResultCard = ({
     }
   };
 
-  const statusLine = (() => {
-    if (status === 'verified') return 'Result verified and saved.';
-    if (status === 'pending') return 'Solving — saving the verified result…';
-    if (status === 'failed')
+  const note = (() => {
+    if (status === 'pending') return 'Saving the verified result…';
+    if (status === 'failed') {
       return (
         failureCopy?.text ??
-        'Solved on this device — the server did not record the result. Retry saving.'
+        'Solved on this device — the server did not record the result.'
       );
-    if (archive) return 'Archive chamber — this result is practice only.';
-    if (preview)
-      return 'Preview chamber — this post is not bound to a daily puzzle, so results are not saved.';
-    if (!signedIn)
-      return 'Solved on this device. Sign in to save it and join today’s tally.';
-    return 'Solved on this device.';
+    }
+    if (archive) return 'Archive chamber — this run is practice only.';
+    if (preview) return 'Preview — this post is not bound to a daily chamber.';
+    if (!signedIn) return 'Solved here. Sign in to save it and join the tally.';
+    return null;
   })();
 
   return (
-    <section className="result" aria-labelledby="result-title">
-      <p className="win-kicker">
-        {puzzle.goal.kind === 'fusion' ? 'ZYGOTE FORMED' : 'CHAMBER CLEARED'}
+    <section
+      className="result-sheet"
+      aria-labelledby="result-title"
+      role="dialog"
+      aria-modal="true"
+    >
+      <button
+        className="sheet-close icon-button"
+        onClick={onClose}
+        aria-label="Close the result and look at the board"
+      >
+        <CloseIcon />
+      </button>
+
+      <p className="result-kicker" id="result-title">
+        {puzzle.goal.kind === 'fusion' ? 'ZYGOT FORMED' : 'CHAMBER CLEARED'}
       </p>
-      <h2 id="result-title">Docked in {length} moves.</h2>
-      <p className="result-stats">
-        {isOptimal ? 'That is the shortest possible route. ' : `Shortest possible: ${optimal}. `}
-        {hintsUsed > 0 ? `${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} used.` : 'No hints.'}
+
+      <StreakWeek
+        today={date}
+        streak={streak}
+        completedToday
+        animateToday
+        className="result-week"
+      />
+
+      <p className="result-moves">
+        <strong>{length}</strong> moves
+        {dayNumber ? <span className="result-day"> · Day {dayNumber}</span> : null}
       </p>
-      <p className="result-status" data-tone={status}>
-        {statusLine}
-      </p>
+
+      <RouteBars length={length} best={best} optimal={optimal} />
+
+      {note ? <p className="result-note">{note}</p> : null}
       {status === 'failed' && (failureCopy?.retry ?? true) ? (
-        <button className="secondary" onClick={onRetry}>
-          Retry saving
+        <button className="pill pill-grape result-retry" onClick={onRetry}>
+          <RetryIcon /> Retry saving
         </button>
       ) : null}
       {(!signedIn && saveable) || (status === 'failed' && failureCopy?.signIn) ? (
-        <button className="secondary" onClick={() => showLoginPrompt()}>
+        <button className="pill pill-grape result-retry" onClick={() => showLoginPrompt()}>
           Sign in to save
         </button>
       ) : null}
 
-      {streak > 0 && status === 'verified' ? (
-        <p className="streak">{streak}-day streak</p>
-      ) : null}
-
-      <Histogram community={community} />
-
-      <div className="share-row">
-        <button className="secondary" onClick={() => void share()}>
-          Share result
+      <div className="result-primary-actions">
+        <button className="pill pill-pink" onClick={onPractice}>
+          <PracticeIcon /> Practice chamber
         </button>
-        <button className="secondary" onClick={() => void copy()}>
-          {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy text'}
-        </button>
-        {postUrl ? (
-          <button className="secondary" onClick={() => navigateTo(postUrl)}>
-            Discuss
-          </button>
-        ) : null}
-      </div>
-      <p className="share-text" aria-live="polite">
-        {shareText}
-      </p>
-
-      <div className="result-actions">
-        <button className="secondary" onClick={onRefine}>
-          Try a shorter route
-        </button>
-        <button className="secondary" onClick={onPractice}>
-          Practice chambers
+        <button
+          className={`pill pill-pink see-details${detailsOpen ? ' is-open' : ''}`}
+          onClick={() => setDetailsOpen((open) => !open)}
+          aria-expanded={detailsOpen}
+        >
+          {detailsOpen ? 'Hide details' : 'See details'}
+          <ChevronIcon className="see-details-chevron" />
         </button>
       </div>
 
-      {countdown ? (
-        <p className="countdown">Next chamber in {countdown}</p>
+      {detailsOpen ? (
+        <div className="result-details">
+          <div className="result-details-head">
+            <span>
+              {hintsUsed > 0
+                ? `${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} used`
+                : 'No hints used'}
+            </span>
+            <span>{length === optimal ? 'Shortest route' : `${length - optimal} over shortest`}</span>
+          </div>
+
+          <Histogram community={community} />
+
+          <div className="share-row">
+            <button className="pill pill-grape pill-small" onClick={() => void share()}>
+              <ShareIcon /> Share
+            </button>
+            <button className="pill pill-grape pill-small" onClick={() => void copy()}>
+              <CopyIcon /> {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy'}
+            </button>
+            {postUrl ? (
+              <button className="pill pill-grape pill-small" onClick={() => navigateTo(postUrl)}>
+                <DiscussIcon /> Discuss
+              </button>
+            ) : null}
+          </div>
+          <p className="share-text" aria-live="polite">
+            {shareText}
+          </p>
+
+          <div className="result-actions">
+            <button className="pill pill-grape pill-small" onClick={onRefine}>
+              <RetryIcon /> Try a shorter route
+            </button>
+            {countdown ? (
+              <span className="countdown">Next chamber in {countdown}</span>
+            ) : null}
+          </div>
+        </div>
       ) : null}
     </section>
   );

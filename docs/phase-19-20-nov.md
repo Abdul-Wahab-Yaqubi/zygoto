@@ -141,3 +141,38 @@ The prototype gate is still the gate, but the shell around it changed:
 
 Checks: `npm run content:verify`, `npm run test:unit`, `npm run test:types`,
 `npm run lint`, `npm run build`, and the local harness route suite.
+
+## 2026-11-21b — playtest fixes, colour-only gates, fusion and result sheet
+
+This build is content version 3. It closes the issues found in the first
+playtest and makes the result a moment instead of a panel at the bottom.
+
+- **Keyboard.** A window-level listener handles arrows and WASD, so the keys
+  work before the board has been clicked. The old board-level handler was
+  removed so a focused board cannot move twice. Arrow keys no longer scroll.
+- **Closable result.** The result is a modal sheet with an X, a backdrop click
+  and a **See result** button that reopens it. The board stays inspectable.
+  Practice and lessons also have a top **Back to today’s chamber** bar.
+- **Header.** The date is gone; it reads **DAY n**. Below it, seven Monday to
+  Sunday cells fill with a formed-zygote vector as days are completed.
+- **Receptors.** No letter tags. Red / blue / purple gems, matching membrane
+  bars, and feedback copy that names the colour. Shapes (circle, diamond,
+  triangle) give a second cue.
+- **Characters.** The egg is a round white ball with pink cheeks and a small
+  smile. The sperm head is smaller and pearly; the two body cells shrink in
+  turn; the tail tip is a glowing golden bead.
+- **Fusion.** On the winning move the head swims into the egg, the egg squishes,
+  and a purple-core / blue-corona zygote pops out. Only then does the result
+  sheet open.
+- **Result sheet.** Big rounded **ZYGOT FORMED**, the same streak week directly
+  under it, best and your-route progress bars (your bar grows past the shortest
+  route), a pink **See details** button and purple action pills with icons. The
+  “verified and saved” line and the finisher count are gone; the community
+  histogram, share tools and countdown live under details.
+- **Post.** `CONTENT_VERSION` is 3, so the daily thread receives one changelog
+  comment describing this build. The same copy is in
+  `docs/devpost-submission.md` for the hackathon page.
+
+Still not verified in this environment: the live Reddit webview, a signed-in
+completion, real Reddit comment delivery and deployment. The local harness
+route suite plus a browser pass cover the rendering and keyboard paths.

@@ -1,10 +1,12 @@
 import './index.css';
+import './fun.css';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { showLoginPrompt, showToast } from '@devvit/web/client';
 import { Chamber } from './components/Chamber';
-import { CloseIcon } from './components/Icons';
+import { BackIcon, CloseIcon } from './components/Icons';
 import { ResultCard, type ResultStatus } from './components/ResultCard';
+import { StreakWeek } from './components/StreakWeek';
 import type { CompleteFailure } from '../shared/complete-failure';
 import {
   clearDraft,
@@ -32,7 +34,6 @@ import {
 } from '../shared/puzzle';
 import { solve } from '../shared/solver';
 import { teachingPuzzles } from '../shared/teaching';
-import { formatDateLabel } from '../shared/daily';
 
 type Stage = 'tutorial' | 'daily' | 'practice';
 
@@ -135,7 +136,13 @@ const HelpOverlay = ({
   );
 };
 
-const Tutorial = ({ onDone }: { onDone: () => void }) => {
+const Tutorial = ({
+  onDone,
+  onBack,
+}: {
+  onDone: () => void;
+  onBack: () => void;
+}) => {
   const [index, setIndex] = useState(0);
   const [solved, setSolved] = useState<number | null>(null);
   const puzzle = teachingPuzzles[index] ?? teachingPuzzles[0];
@@ -153,6 +160,9 @@ const Tutorial = ({ onDone }: { onDone: () => void }) => {
 
   return (
     <>
+      <button className="back-bar" onClick={onBack}>
+        <BackIcon /> Back to today’s chamber
+      </button>
       <section className="lesson">
         <div className="lesson-meta">
           <span>
@@ -241,6 +251,7 @@ const Daily = ({
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [hintsUsed, setHintsUsed] = useState(0);
   const [refining, setRefining] = useState(false);
+  const [resultDismissed, setResultDismissed] = useState(false);
   const revisionRef = useRef(0);
   const savedRef = useRef('[]');
   const solvedMovesRef = useRef<readonly Direction[]>([]);
@@ -259,6 +270,7 @@ const Daily = ({
       setCompletion({ kind: 'idle' });
       setConflict(null);
       setRefining(false);
+      setResultDismissed(false);
       revisionRef.current = init.progress?.revision ?? 0;
 
       const moves = init.progress?.completed
@@ -371,6 +383,7 @@ const Daily = ({
     setRefining(true);
     setHintsUsed(0);
     setCompletion({ kind: 'idle' });
+    setResultDismissed(false);
     setInitialMoves([]);
     setLiveMoves([]);
     savedRef.current = '[]';
@@ -447,31 +460,36 @@ const Daily = ({
   return (
     <>
       <section className="game-head">
-        <div className="game-meta">
-          <span className="game-day">
-            {date ? formatDateLabel(date) : 'DAILY'}
-            {current.dayNumber ? ` · Day ${current.dayNumber}` : ''}
-          </span>
-          {current.mode !== 'daily' ? (
-            <span className="game-mode">
-              {current.mode === 'archive' ? 'Archive' : 'Preview'}
+        <div className="game-head-top">
+          <div className="game-meta">
+            <span className="game-day">
+              DAY {current.dayNumber ?? '—'}
             </span>
-          ) : null}
-          {streak > 0 ? (
-            <span className="streak-chip">{streak}-day streak</span>
-          ) : null}
+            {current.mode !== 'daily' ? (
+              <span className="game-mode">
+                {current.mode === 'archive' ? 'Archive' : 'Preview'}
+              </span>
+            ) : null}
+          </div>
+          <div className="game-tools">
+            <button className="link-button" onClick={onHelp}>
+              How to play
+            </button>
+            <button className="link-button" onClick={onLessons}>
+              Lessons
+            </button>
+            <button className="link-button" onClick={onPractice}>
+              Practice
+            </button>
+          </div>
         </div>
-        <div className="game-tools">
-          <button className="link-button" onClick={onHelp}>
-            How to play
-          </button>
-          <button className="link-button" onClick={onLessons}>
-            Lessons
-          </button>
-          <button className="link-button" onClick={onPractice}>
-            Practice
-          </button>
-        </div>
+        <StreakWeek
+          today={date}
+          streak={streak}
+          completedToday={completedFromServer || resultVisible}
+          animateToday={resultVisible}
+          compact
+        />
       </section>
 
       <h1 className="game-title">{currentPuzzle.title}</h1>
@@ -514,41 +532,47 @@ const Daily = ({
         onMovesChange={setLiveMoves}
         onHintsUsed={setHintsUsed}
         onSolved={handleSolved}
-        overlay={
-          resultVisible ? (
-            <WinOverlay
-              puzzle={currentPuzzle}
-              length={resultLength}
-              optimal={optimal}
-            />
-          ) : null
-        }
       />
 
-      {resultVisible ? (
-        <ResultCard
-          puzzle={currentPuzzle}
-          length={resultLength}
-          optimal={optimal}
-          streak={streak}
-          hintsUsed={hintsUsed}
-          community={community}
-          status={status}
-          failure={completion.kind === 'failed' ? completion.failure : null}
-          signedIn={current.signedIn}
-          saveable={current.mode === 'daily'}
-          archive={current.mode === 'archive'}
-          preview={current.mode === 'preview'}
-          date={date}
-          dayNumber={current.dayNumber}
-          resetAt={
-            current.mode === 'daily' ? current.resetAt : null
-          }
-          postUrl={current.postUrl}
-          onRetry={() => void submitCompletion(solvedMovesRef.current)}
-          onRefine={refine}
-          onPractice={onPractice}
-        />
+      {resultVisible && !resultDismissed ? (
+        <div
+          className="overlay result-overlay"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setResultDismissed(true);
+          }}
+        >
+          <ResultCard
+            puzzle={currentPuzzle}
+            length={resultLength}
+            optimal={optimal}
+            streak={streak}
+            hintsUsed={hintsUsed}
+            community={community}
+            status={status}
+            failure={completion.kind === 'failed' ? completion.failure : null}
+            signedIn={current.signedIn}
+            saveable={current.mode === 'daily'}
+            archive={current.mode === 'archive'}
+            preview={current.mode === 'preview'}
+            date={date}
+            dayNumber={current.dayNumber}
+            resetAt={current.mode === 'daily' ? current.resetAt : null}
+            postUrl={current.postUrl}
+            onRetry={() => void submitCompletion(solvedMovesRef.current)}
+            onRefine={refine}
+            onPractice={onPractice}
+            onClose={() => setResultDismissed(true)}
+          />
+        </div>
+      ) : null}
+
+      {resultVisible && resultDismissed ? (
+        <button
+          className="pill pill-pink result-fab"
+          onClick={() => setResultDismissed(false)}
+        >
+          See result
+        </button>
       ) : null}
 
       {!current.signedIn && current.mode === 'daily' ? (
@@ -593,6 +617,9 @@ const Practice = ({
     const optimal = solve(puzzle).moves.length;
     return (
       <>
+        <button className="back-bar" onClick={onBack}>
+          <BackIcon /> Back to today’s chamber
+        </button>
         <section className="lesson">
           <div className="lesson-meta">
             <span>PRACTICE</span>
@@ -624,9 +651,6 @@ const Practice = ({
               </button>
             </>
           ) : null}
-          <button className="skip" onClick={onBack}>
-            Back to today’s chamber
-          </button>
         </div>
         <button className="link-button practice-help" onClick={onHelp}>
           How to play
@@ -637,6 +661,9 @@ const Practice = ({
 
   return (
     <>
+      <button className="back-bar" onClick={onBack}>
+        <BackIcon /> Back to today’s chamber
+      </button>
       <section className="lesson">
         <div className="lesson-meta">
           <span>PRACTICE</span>
@@ -674,10 +701,6 @@ const Practice = ({
       ) : (
         <p className="state-card">Loading practice chambers…</p>
       )}
-
-      <button className="skip" onClick={onBack}>
-        Back to today’s chamber
-      </button>
     </>
   );
 };
@@ -704,7 +727,9 @@ export const App = () => {
 
   return (
     <main className="page">
-      {stage === 'tutorial' ? <Tutorial onDone={finishTutorial} /> : null}
+      {stage === 'tutorial' ? (
+        <Tutorial onDone={finishTutorial} onBack={() => setStage('daily')} />
+      ) : null}
       {stage === 'daily' ? (
         <Daily
           onHelp={() => setHelpOpen(true)}

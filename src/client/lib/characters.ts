@@ -6,11 +6,23 @@ export type EggMood = 'idle' | 'waiting' | 'happy' | 'blocked';
 
 export type Look = { x: number; y: number };
 
+/**
+ * Receptors are identified by colour alone. These are the colours that the
+ * membrane bar, the receptor gem and the feedback copy all share.
+ */
 export const MARKER_COLORS: Record<Marker, string> = {
-  A: '#ff6b8b',
-  B: '#43a6ff',
-  C: '#a97bff',
+  A: '#ff4d6d',
+  B: '#3f8cff',
+  C: '#a35bff',
 };
+
+export const MARKER_NAMES: Record<Marker, string> = {
+  A: 'red',
+  B: 'blue',
+  C: 'purple',
+};
+
+export const markerName = (marker: Marker): string => MARKER_NAMES[marker];
 
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));

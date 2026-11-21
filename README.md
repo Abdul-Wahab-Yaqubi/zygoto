@@ -196,6 +196,17 @@ after submission.
 `tools/apply-deep-boards.ts` writes the deep 27-move, three-membrane boards into
 tomorrow plus the remaining hard slots. Run `npm run content:verify` after it.
 
+## Interface (current build)
+
+The game opens straight onto the daily chamber. The header reads **DAY n** and
+shows a Monday–Sunday streak row: finished days hold a formed-zygote vector.
+Membranes are identified by colour (red / blue / purple), not letters. Arrow
+keys and WASD work without focusing the board; touch uses swipe, a tap on a
+neighbouring cell, or the direction pad. The result is a closable sheet with a
+big **ZYGOT FORMED** title, the streak row, best/your route bars and a
+**See details** toggle. Lessons and practice both have a top back bar to the
+daily chamber. `CONTENT_VERSION` is 3.
+
 ## Known limits
 
 - The daily calendar has 30 boards. Extend it before 2026-12-19.
@@ -210,4 +221,5 @@ tomorrow plus the remaining hard slots. Run `npm run content:verify` after it.
 
 Original code, puzzle design and SVG geometry for this project. Built with
 React, Vite, Hono and Devvit Web. The biological theme is a fictional logic
-mechanism, not a simulation or medical content.
+mechanism, not a simulation or medical content. Display type is Fredoka (SIL
+Open Font License 1.1; license text in `public/fonts/OFL.txt`).

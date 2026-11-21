@@ -1,0 +1,186 @@
+{
+  "meta": {
+    "attempts": 62652,
+    "qualified": 1,
+    "deadlineMs": 95000
+  },
+  "board": {
+    "puzzle": {
+      "id": "deep-chamber",
+      "title": "The Long Thread",
+      "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
+      "lesson": "Deep chamber",
+      "width": 7,
+      "height": 8,
+      "walls": [
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 3
+        }
+      ],
+      "body": [
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ],
+      "receptors": [
+        {
+          "marker": "A",
+          "cell": {
+            "x": 6,
+            "y": 7
+          }
+        },
+        {
+          "marker": "B",
+          "cell": {
+            "x": 0,
+            "y": 4
+          }
+        },
+        {
+          "marker": "C",
+          "cell": {
+            "x": 3,
+            "y": 0
+          }
+        }
+      ],
+      "membranes": [
+        {
+          "marker": "A",
+          "a": {
+            "x": 3,
+            "y": 7
+          },
+          "b": {
+            "x": 2,
+            "y": 7
+          }
+        },
+        {
+          "marker": "B",
+          "a": {
+            "x": 0,
+            "y": 1
+          },
+          "b": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "marker": "C",
+          "a": {
+            "x": 4,
+            "y": 2
+          },
+          "b": {
+            "x": 4,
+            "y": 3
+          }
+        }
+      ],
+      "goal": {
+        "kind": "fusion",
+        "egg": {
+          "x": 4,
+          "y": 3
+        },
+        "dock": {
+          "x": 4,
+          "y": 0
+        }
+      },
+      "difficulty": "hard",
+      "tags": [
+        "deep",
+        "three membranes",
+        "long route"
+      ],
+      "rulesVersion": 1
+    },
+    "shortest": 27,
+    "route": [
+      "down",
+      "right",
+      "down",
+      "down",
+      "down",
+      "down",
+      "down",
+      "left",
+      "left",
+      "left",
+      "left",
+      "left",
+      "up",
+      "up",
+      "up",
+      "left",
+      "up",
+      "up",
+      "up",
+      "up",
+      "right",
+      "right",
+      "right",
+      "right",
+      "down",
+      "down",
+      "down"
+    ],
+    "states": 346,
+    "deadRatio": 0.07449856733524352,
+    "walls": 10
+  }
+}

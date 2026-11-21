@@ -16,6 +16,7 @@ import {
   dailyBoards,
   practiceBoards,
 } from '../src/server/content/puzzles.ts';
+import { contentRevision } from '../src/shared/puzzle.ts';
 import { START_DATE, addDays, dayIndex } from '../src/shared/daily.ts';
 
 const edgeKey = (a: Cell, b: Cell): string => {
@@ -71,6 +72,25 @@ describe('published manifest', () => {
     assert.equal(new Set(board.receptors.map((receptor) => receptor.marker)).size, 3);
     assert.ok(solve(board).moves.length >= 27);
     assert.equal(connectedWithoutGates(board), false);
+    // The board was edited after it first shipped: saved routes and results
+    // from the earlier version must live under a different storage revision.
+    assert.equal(contentRevision(board), 2);
+  });
+
+  it('keeps every remaining hard slot deep instead of dropping to 16 moves', () => {
+    for (const board of dailyBoards.slice(2)) {
+      if (board.difficulty !== 'hard') continue;
+      assert.equal(board.receptors.length, 3, `${board.id} needs three gates`);
+      assert.ok(solve(board).moves.length >= 24, `${board.id} is too short`);
+      assert.equal(connectedWithoutGates(board), false);
+    }
+    // Tomorrow is the first day after the edited one and must not fall back to
+    // a short chamber.
+    const tomorrow = dailyBoards[2];
+    assert.ok(tomorrow);
+    assert.equal(tomorrow.difficulty, 'hard');
+    assert.equal(tomorrow.receptors.length, 3);
+    assert.ok(solve(tomorrow).moves.length >= 24);
   });
 
   it('keeps practice as short single-gate warm-ups', () => {

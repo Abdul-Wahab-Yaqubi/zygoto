@@ -110,3 +110,34 @@ If it fails, the useful next experiments are (in order): a smaller lesson 3, a
 permanent "tip will be here after this move" ghost, or a stronger visual link
 between receptor and membrane. Each is a rule-communication change, not a
 content or art investment.
+
+## 2026-11-21 — colour pass, deep calendar, storage revisions
+
+The prototype gate is still the gate, but the shell around it changed:
+
+- **Colour.** Warm cream paper, plum ink, mint egg, coral sperm. The board now
+  draws the four-cell body as a character (head with eyes and blush, two sleepy
+  segments, a glowing key tip) and the egg has a face that tracks the head.
+  Reactions: idle bob, attentive look when a membrane opens, a shake and sweat
+  drop on a refused move, a hop with sparkles on fusion.
+- **Controls.** Arrow keys and WASD on desktop, swipe or tap plus the on-screen
+  pad on touch. Undo and restart use inline Font Awesome style icons.
+- **First screen is the game.** The wordmark bar, footer, readout strip, legend
+  and save-status text are gone. The daily board is the landing screen; lessons
+  remain one tap away in the header.
+- **Deep calendar.** Every remaining hard slot (23 Nov, 29 Nov, 3, 7, 11, 15 and
+  19 Dec) plus tomorrow (22 Nov) is a solver-verified 27-move board with three
+  membranes, produced by `tools/apply-deep-boards.ts` from the deep-chamber
+  searches. `npm run content:verify` covers all of them.
+- **Storage revisions.** `ContentPuzzle.boardRevision` (2 for 21 Nov) is part of
+  the progress, completion-guard and community keys, and of the client draft
+  key. An edited board therefore starts from an empty route, canvas and tally:
+  the old result cannot be shown or counted. `deletePlayerData` clears both the
+  current and superseded revisions.
+- **Post updates.** A post title cannot be edited after submission, so
+  `ensureDailyPost` posts one changelog comment on the daily thread per content
+  build (`CONTENT_VERSION` + `CONTENT_HASH`). It is stamped only after Reddit
+  accepts it, so retrying does not duplicate it.
+
+Checks: `npm run content:verify`, `npm run test:unit`, `npm run test:types`,
+`npm run lint`, `npm run build`, and the local harness route suite.

@@ -10,7 +10,7 @@
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
-import { context, resetStore } from './devvit-shim';
+import { context, redis, resetStore } from './devvit-shim';
 import { boardForDate } from '../../src/server/core/daily';
 import { todayKey } from '../../src/shared/daily';
 import { CONTENT_VERSION, RULES_VERSION } from '../../src/shared/puzzle';
@@ -87,6 +87,27 @@ app.post('/harness/reset', (c) => {
 });
 
 // Test-only: switch the acting identity without reloading the page.
+// Test-only: write a saved route the way the previous board version stored it.
+// Init must ignore it once the day's content revision moves on.
+app.post('/harness/seed-legacy', async (c) => {
+  const body: unknown = await c.req.json().catch(() => null);
+  const record =
+    typeof body === 'object' && body !== null
+      ? (body as Record<string, unknown>)
+      : {};
+  const date = typeof record.date === 'string' ? record.date : todayKey();
+  const user = typeof record.user === 'string' ? record.user : 't2_e2e';
+  const moves = Array.isArray(record.moves) ? record.moves : [];
+  await redis.hSet(`progress:${date}:${user}`, {
+    moves: JSON.stringify(moves),
+    revision: '9',
+    best: '8',
+    completed: '1',
+  });
+  await redis.hSet(`community:${date}`, { finishers: '1', 'b:8': '1' });
+  return c.json({ status: 'seeded', date, user });
+});
+
 app.post('/harness/identity', async (c) => {
   const body: unknown = await c.req.json().catch(() => null);
   const user =

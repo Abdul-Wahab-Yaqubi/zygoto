@@ -240,6 +240,10 @@ export const reddit = {
     console.log(`[harness] submitCustomPost: ${options.title}`);
     return { id: `t3_stub_${Date.now()}` };
   },
+  submitComment: async (options: { id: string; text: string }): Promise<unknown> => {
+    console.log(`[harness] submitComment on ${options.id}: ${options.text}`);
+    return { id: `t1_stub_${Date.now()}` };
+  },
   getCurrentUsername: async (): Promise<string | undefined> => context.username,
 };
 

@@ -14,7 +14,7 @@ import {
   type Direction,
 } from '../../src/shared/puzzle.ts';
 import { solve } from '../../src/shared/solver.ts';
-import { dailyBoards } from '../../src/server/content/puzzles.ts';
+import { dailyBoards, practiceBoards } from '../../src/server/content/puzzles.ts';
 import { dayIndex, todayKey } from '../../src/shared/daily.ts';
 
 const base = process.env.ZF_URL ?? 'http://127.0.0.1:4174';
@@ -108,7 +108,22 @@ log('init preview', {
   saveable: preview.body.saveable,
 });
 
-// 2. progress: malformed / invalid / valid / stale
+// 2. a saved route and completed result from the previous board version must
+// not resurface when the day's content revision has moved on
+const legacy = await post('/harness/seed-legacy', {
+  date: todayKey(),
+  moves: ['up', 'up'],
+});
+assert.equal(legacy.status, 200);
+const afterLegacy = await request('/api/init');
+assert.equal(afterLegacy.status, 200);
+assert.equal(afterLegacy.body.progress, null, 'stale progress must be ignored');
+const legacyCommunity = afterLegacy.body.community;
+assert.ok(legacyCommunity && typeof legacyCommunity === 'object');
+assert.equal(legacyCommunity.finishers, 0, 'stale finishers must be ignored');
+log('stale board data', { progress: afterLegacy.body.progress });
+
+// 3. progress: malformed / invalid / valid / stale
 const malformed = await post('/api/progress', {
   date: board.id,
   moves: ['diagonal'],
@@ -202,13 +217,13 @@ log('community', { status: community.status, body: community.body });
 // 4. practice
 const practice = await request('/api/practice');
 assert.equal(practice.status, 200);
-const practiceBoards = practice.body.boards;
-assert.ok(Array.isArray(practiceBoards));
-assert.equal(practiceBoards.length, 6);
+const servedPractice = practice.body.boards;
+assert.ok(Array.isArray(servedPractice));
+assert.equal(servedPractice.length, practiceBoards.length);
 log('practice', {
   status: practice.status,
-  count: practiceBoards.length,
-  ids: practiceBoards.map((entry) =>
+  count: servedPractice.length,
+  ids: servedPractice.map((entry) =>
     typeof entry === 'object' && entry !== null && 'id' in entry ? entry.id : '?'
   ),
 });

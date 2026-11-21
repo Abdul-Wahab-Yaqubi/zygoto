@@ -18,6 +18,7 @@ import {
 } from '../../shared/daily';
 import {
   RULES_VERSION,
+  contentRevision,
   type ContentPuzzle,
   type Direction,
 } from '../../shared/puzzle';
@@ -80,10 +81,13 @@ api.get('/init', async (c) => {
     const signedIn = userId !== null;
     const eligible = resolved.mode !== 'preview' && isEligibleDate(resolved.date, now);
     const saveable = eligible && signedIn;
+    const storageRevision = contentRevision(resolved.puzzle);
 
+    // A revised board reads a fresh namespace, so earlier progress and any
+    // completed result from the previous version of this day cannot reappear.
     const [progress, community, streak] = await Promise.all([
       userId && resolved.mode !== 'preview'
-        ? loadProgress(resolved.date, userId).then((state) =>
+        ? loadProgress(resolved.date, userId, storageRevision).then((state) =>
             state.revision > 0 || state.completed || state.moves.length > 0
               ? state
               : null
@@ -91,7 +95,7 @@ api.get('/init', async (c) => {
         : Promise.resolve<ProgressState | null>(null),
       resolved.mode === 'preview'
         ? Promise.resolve<CommunitySummary | null>(null)
-        : readCommunity(resolved.date, userId),
+        : readCommunity(resolved.date, userId, storageRevision),
       userId ? loadStreak(userId) : Promise.resolve(0),
     ]);
 
@@ -262,7 +266,9 @@ api.get('/community', async (c) => {
   }
   try {
     const userId = context.userId ?? null;
-    return c.json(await readCommunity(date, userId));
+    return c.json(
+      await readCommunity(date, userId, contentRevision(resolved.puzzle))
+    );
   } catch (error) {
     console.error('community read failed', error);
     return fail(c, 500, 'unavailable', 'Could not read community results.');

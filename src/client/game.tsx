@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { showLoginPrompt, showToast } from '@devvit/web/client';
 import { Chamber } from './components/Chamber';
+import { CloseIcon } from './components/Icons';
 import { ResultCard, type ResultStatus } from './components/ResultCard';
 import type { CompleteFailure } from '../shared/complete-failure';
 import {
   clearDraft,
-  hasSeenTutorial,
   loadDraft,
   markTutorialSeen,
   saveDraft,
@@ -24,7 +24,12 @@ import type {
   InitResponse,
   ProgressState,
 } from '../shared/api';
-import type { ContentPuzzle, Direction, Puzzle } from '../shared/puzzle';
+import {
+  contentRevision,
+  type ContentPuzzle,
+  type Direction,
+  type Puzzle,
+} from '../shared/puzzle';
 import { solve } from '../shared/solver';
 import { teachingPuzzles } from '../shared/teaching';
 import { formatDateLabel } from '../shared/daily';
@@ -42,19 +47,6 @@ type InitState =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
   | { kind: 'ready'; init: InitResponse };
-
-const TopBar = ({ tag }: { tag: string }) => (
-  <header className="topbar">
-    <span className="wordmark">
-      <span className="brand-mark" aria-hidden="true">
-        <i />
-        <i />
-      </span>
-      zygot former<span className="wordmark-dot">.</span>
-    </span>
-    <span className="tag">{tag}</span>
-  </header>
-);
 
 const WinOverlay = ({
   puzzle,
@@ -108,7 +100,7 @@ const HelpOverlay = ({
         <div className="overlay-head">
           <h2 id="help-title">How to play</h2>
           <button ref={closeRef} className="icon-button" onClick={onClose} aria-label="Close help">
-            ×
+            <CloseIcon />
           </button>
         </div>
         <ol className="rule-list">
@@ -215,19 +207,22 @@ const initialMovesFor = (
   const saved = init.progress?.moves ?? [];
   if (saved.length > 0) return [...saved];
   if (!init.date) return [];
+  const revision = init.puzzle ? contentRevision(init.puzzle) : 1;
   if (init.mode === 'preview' || !init.signedIn) {
-    return loadDraft(draftDate ?? init.date) ?? [];
+    return loadDraft(draftDate ?? init.date, revision) ?? [];
   }
-  return loadDraft(init.date) ?? [];
+  return loadDraft(init.date, revision) ?? [];
 };
 
 const Daily = ({
   onHelp,
   onPractice,
+  onLessons,
   onAuth,
 }: {
   onHelp: () => void;
   onPractice: () => void;
+  onLessons: () => void;
   onAuth: (signedIn: boolean) => void;
 }) => {
   const requestDate = (() => {
@@ -290,7 +285,11 @@ const Daily = ({
     if (completion.kind !== 'idle' || completedFromServer) return;
     if (JSON.stringify(liveMoves) === savedRef.current) return;
     // The local draft is a convenience for every mode, including guests.
-    saveDraft(init.date, liveMoves);
+    saveDraft(
+      init.date,
+      liveMoves,
+      init.puzzle ? contentRevision(init.puzzle) : 1
+    );
     if (!init.saveable) return;
     const date = init.date;
     const moves = liveMoves;
@@ -323,7 +322,10 @@ const Daily = ({
     setCompletion({ kind: 'saving', length: moves.length });
     const result = await postComplete({ date: init.date, moves });
     if (result.kind === 'ok') {
-      clearDraft(init.date);
+      clearDraft(
+        init.date,
+        init.puzzle ? contentRevision(init.puzzle) : 1
+      );
       setCompletion({ kind: 'verified', length: result.value.length, data: result.value });
       return;
     }
@@ -340,7 +342,12 @@ const Daily = ({
     if (!init.saveable) {
       const reason = init.mode === 'archive' ? 'archive' : init.mode === 'preview' ? 'preview' : 'guest';
       setCompletion({ kind: 'local', length: moves.length, reason });
-      if (init.date) clearDraft(init.date);
+      if (init.date) {
+        clearDraft(
+          init.date,
+          init.puzzle ? contentRevision(init.puzzle) : 1
+        );
+      }
       return;
     }
     void submitCompletion(moves);
@@ -439,48 +446,41 @@ const Daily = ({
 
   return (
     <>
-      <section className="lesson">
-        <div className="lesson-meta">
-          <span>
+      <section className="game-head">
+        <div className="game-meta">
+          <span className="game-day">
             {date ? formatDateLabel(date) : 'DAILY'}
-            {current.dayNumber ? ` · DAY ${current.dayNumber}` : ''}
+            {current.dayNumber ? ` · Day ${current.dayNumber}` : ''}
           </span>
-          <span className="lesson-meta-lesson">
-            {current.mode === 'archive'
-              ? 'ARCHIVE'
-              : current.mode === 'preview'
-                ? 'PREVIEW'
-                : 'DAILY CHAMBER'}
-          </span>
+          {current.mode !== 'daily' ? (
+            <span className="game-mode">
+              {current.mode === 'archive' ? 'Archive' : 'Preview'}
+            </span>
+          ) : null}
+          {streak > 0 ? (
+            <span className="streak-chip">{streak}-day streak</span>
+          ) : null}
         </div>
-        <h1>{currentPuzzle.title}</h1>
-        <p className="objective">{currentPuzzle.objective}</p>
-        <p className="lesson-tools">
+        <div className="game-tools">
           <button className="link-button" onClick={onHelp}>
             How to play
           </button>
-          <span className="lesson-tools-sep">·</span>
-          <button className="link-button" onClick={onPractice}>
-            Practice chambers
+          <button className="link-button" onClick={onLessons}>
+            Lessons
           </button>
-          <span className="lesson-tools-sep">·</span>
-          <span className="save-indicator" aria-live="polite">
-            {saveState === 'saving'
-              ? 'Saving…'
-              : saveState === 'saved'
-                ? 'Saved'
-                : saveState === 'error'
-                  ? 'Save failed'
-                  : !current.signedIn
-                    ? 'Playing as guest'
-                    : current.mode === 'archive'
-                      ? 'Practice only'
-                      : current.mode === 'preview'
-                        ? 'Preview'
-                        : 'Undo anytime'}
-          </span>
-        </p>
+          <button className="link-button" onClick={onPractice}>
+            Practice
+          </button>
+        </div>
       </section>
+
+      <h1 className="game-title">{currentPuzzle.title}</h1>
+      <p className="objective">{currentPuzzle.objective}</p>
+      {saveState === 'error' ? (
+        <p className="save-error" role="status">
+          Progress is saved on this device only right now.
+        </p>
+      ) : null}
 
       {current.mode === 'preview' ? (
         <p className="banner" role="status">
@@ -561,10 +561,6 @@ const Daily = ({
         </p>
       ) : null}
 
-      <footer className="footer">
-        <span>ZYGOT FORMER · RULES v1</span>
-        <span>NO TIMER · NO LIVES · UNDO ANYTIME</span>
-      </footer>
     </>
   );
 };
@@ -687,9 +683,9 @@ const Practice = ({
 };
 
 export const App = () => {
-  const [stage, setStage] = useState<Stage>(() =>
-    hasSeenTutorial() ? 'daily' : 'tutorial'
-  );
+  // The chamber is the first thing on screen. The lessons stay one tap away and
+  // remain the place a new player is pointed to from How to play.
+  const [stage, setStage] = useState<Stage>('daily');
   const [helpOpen, setHelpOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
 
@@ -708,20 +704,12 @@ export const App = () => {
 
   return (
     <main className="page">
-      <TopBar
-        tag={
-          stage === 'tutorial'
-            ? 'THREE LESSONS'
-            : stage === 'practice'
-              ? 'PRACTICE'
-              : 'DAILY CHAMBER'
-        }
-      />
       {stage === 'tutorial' ? <Tutorial onDone={finishTutorial} /> : null}
       {stage === 'daily' ? (
         <Daily
           onHelp={() => setHelpOpen(true)}
           onPractice={() => setStage('practice')}
+          onLessons={() => setStage('tutorial')}
           onAuth={setSignedIn}
         />
       ) : null}

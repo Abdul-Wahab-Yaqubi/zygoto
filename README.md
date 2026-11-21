@@ -183,6 +183,19 @@ subreddit in `devvit.json`. Do **not** run `npm run launch` or `devvit publish`
 as part of hackathon playtesting; publishing is a separate, owner-authorized
 action with its own review.
 
+## Content revisions
+
+`ContentPuzzle.boardRevision` is part of every stored route, completion guard,
+community tally and client draft key. When an already-published board is edited,
+bump it (21 Nov 2026 is revision 2): the day starts from an empty route and a
+fresh tally, so a player who finished the earlier version cannot be shown a
+stale result. `CONTENT_VERSION` + `CONTENT_HASH` identify a build; the daily
+post gets one changelog comment per build because Reddit titles cannot be edited
+after submission.
+
+`tools/apply-deep-boards.ts` writes the deep 27-move, three-membrane boards into
+tomorrow plus the remaining hard slots. Run `npm run content:verify` after it.
+
 ## Known limits
 
 - The daily calendar has 30 boards. Extend it before 2026-12-19.

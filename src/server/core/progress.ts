@@ -7,6 +7,7 @@ import type {
 import { MAX_ROUTE_LENGTH } from '../../shared/api';
 import {
   DIRECTION_LABELS,
+  contentRevision,
   parseDirections,
   replayRoute,
   type ContentPuzzle,
@@ -14,16 +15,26 @@ import {
 } from '../../shared/puzzle';
 import { solve } from '../../shared/solver';
 import { nextStreak } from '../../shared/daily';
+import { boardForDate } from './daily';
 
 const WIPE_GUARD_MS = 60_000;
 const RATE_LIMIT_PER_HOUR = 900;
 const RETENTION_SECONDS = 30 * 24 * 60 * 60;
 
-const progressKey = (date: string, userId: string) =>
-  `progress:${date}:${userId}`;
-const firstKey = (date: string, userId: string) => `first:${date}:${userId}`;
+/**
+ * A revised board gets its own storage namespace. The original revision keeps
+ * the pre-existing key shape so untouched days retain their saved routes.
+ */
+const revSuffix = (revision: number): string =>
+  revision > 1 ? `:r${revision}` : '';
+
+const progressKey = (date: string, userId: string, revision: number) =>
+  `progress:${date}${revSuffix(revision)}:${userId}`;
+const firstKey = (date: string, userId: string, revision: number) =>
+  `first:${date}${revSuffix(revision)}:${userId}`;
 const playerKey = (userId: string) => `player:${userId}`;
-const communityKey = (date: string) => `community:${date}`;
+const communityKey = (date: string, revision: number) =>
+  `community:${date}${revSuffix(revision)}`;
 const indexKey = (userId: string) => `index:${userId}`;
 const wipeKey = (userId: string) => `wipe:${userId}`;
 const rateKey = (date: string, userId: string) => `rl:${date}:${userId}`;
@@ -51,9 +62,10 @@ const parseStoredMoves = (value: string | undefined): Direction[] => {
 
 export const loadProgress = async (
   date: string,
-  userId: string
+  userId: string,
+  revision = 1
 ): Promise<ProgressState> => {
-  const hash = await redis.hGetAll(progressKey(date, userId));
+  const hash = await redis.hGetAll(progressKey(date, userId, revision));
   return {
     moves: parseStoredMoves(hash.moves),
     revision: toNumber(hash.revision) ?? 0,
@@ -131,10 +143,11 @@ export const saveProgress = async (
   const trace = validateTrace(puzzle, moves);
   if (!trace.ok) return { kind: 'invalid', reason: trace.reason };
 
-  const key = progressKey(date, userId);
+  const storageRevision = contentRevision(puzzle);
+  const key = progressKey(date, userId, storageRevision);
   try {
     const tx = await redis.watch(key);
-    const current = await loadProgress(date, userId);
+    const current = await loadProgress(date, userId, storageRevision);
     if (current.revision !== expectedRevision) {
       await tx.unwatch();
       return { kind: 'conflict', saved: current };
@@ -150,14 +163,20 @@ export const saveProgress = async (
     });
     const result = await tx.exec();
     if (!result) {
-      return { kind: 'conflict', saved: await loadProgress(date, userId) };
+      return {
+        kind: 'conflict',
+        saved: await loadProgress(date, userId, storageRevision),
+      };
     }
     await redis.expire(key, RETENTION_SECONDS);
     await redis.hSet(indexKey(userId), { [date]: new Date().toISOString() });
     return { kind: 'saved', revision };
   } catch (error) {
     console.error('progress save failed', error);
-    return { kind: 'conflict', saved: await loadProgress(date, userId) };
+    return {
+      kind: 'conflict',
+      saved: await loadProgress(date, userId, storageRevision),
+    };
   }
 };
 
@@ -175,9 +194,10 @@ export type CompleteOutcome =
 
 export const readCommunity = async (
   date: string,
-  userId: string | null
+  userId: string | null,
+  revision = 1
 ): Promise<CommunitySummary> => {
-  const hash = await redis.hGetAll(communityKey(date));
+  const hash = await redis.hGetAll(communityKey(date, revision));
   const buckets: CommunityBucket[] = [];
   for (const [field, value] of Object.entries(hash)) {
     if (!field.startsWith('b:')) continue;
@@ -191,7 +211,7 @@ export const readCommunity = async (
   buckets.sort((left, right) => left.length - right.length);
 
   const yourBest = userId
-    ? await loadProgress(date, userId).then((state) => state.best)
+    ? await loadProgress(date, userId, revision).then((state) => state.best)
     : null;
 
   return {
@@ -218,16 +238,17 @@ export const completeDaily = async (
   if (!trace.won) return { kind: 'invalid', reason: 'the route does not fuse' };
 
   const optimal = solve(puzzle).moves.length;
-  const key = progressKey(date, userId);
-  const guard = firstKey(date, userId);
+  const storageRevision = contentRevision(puzzle);
+  const key = progressKey(date, userId, storageRevision);
+  const guard = firstKey(date, userId, storageRevision);
   const player = playerKey(userId);
-  const community = communityKey(date);
+  const community = communityKey(date, storageRevision);
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       const tx = await redis.watch(key, guard, player, community);
       const [current, first, playerHash] = await Promise.all([
-        loadProgress(date, userId),
+        loadProgress(date, userId, storageRevision),
         redis.get(guard),
         redis.hGetAll(player),
       ]);
@@ -275,7 +296,7 @@ export const completeDaily = async (
         optimal,
         best,
         streak,
-        community: await readCommunity(date, userId),
+        community: await readCommunity(date, userId, storageRevision),
       };
     } catch (error) {
       console.error('completion transaction failed', error);
@@ -295,17 +316,23 @@ export const deletePlayerData = async (
   let removed = 0;
 
   for (const date of dates) {
-    const state = await loadProgress(date, userId);
-    const guard = await redis.get(firstKey(date, userId));
-    if (guard !== undefined) {
-      await redis.hIncrBy(communityKey(date), 'finishers', -1);
-      if (state.best !== null) {
-        await redis.hIncrBy(communityKey(date), `b:${state.best}`, -1);
+    const board = boardForDate(date);
+    const current = board ? contentRevision(board) : 1;
+    // Delete the current board's rows and any rows from a superseded revision.
+    const revisions = current === 1 ? [1] : [current, 1];
+    for (const revision of revisions) {
+      const state = await loadProgress(date, userId, revision);
+      const guard = await redis.get(firstKey(date, userId, revision));
+      if (guard !== undefined) {
+        await redis.hIncrBy(communityKey(date, revision), 'finishers', -1);
+        if (state.best !== null) {
+          await redis.hIncrBy(communityKey(date, revision), `b:${state.best}`, -1);
+        }
+        await redis.del(firstKey(date, userId, revision));
+        removed += 1;
       }
-      await redis.del(firstKey(date, userId));
-      removed += 1;
+      await redis.del(progressKey(date, userId, revision));
     }
-    await redis.del(progressKey(date, userId));
   }
 
   await redis.del(playerKey(userId), indexKey(userId));

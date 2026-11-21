@@ -8,7 +8,7 @@
  */
 import type { ContentPuzzle } from '../../shared/puzzle';
 
-export const CONTENT_HASH = 'f190292bff813f23';
+export const CONTENT_HASH = 'a43b7db91c202406';
 
 export const dailyBoards: readonly ContentPuzzle[] = [
   {
@@ -266,72 +266,100 @@ export const dailyBoards: readonly ContentPuzzle[] = [
       "three membranes",
       "long route"
     ],
-    "rulesVersion": 1
+    "rulesVersion": 1,
+    "boardRevision": 2
   },
   {
     "id": "daily-03",
-    "title": "Two Doors",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
+    "title": "The Long Thread II",
+    "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
     "lesson": "Daily chamber",
-    "width": 5,
-    "height": 5,
+    "width": 8,
+    "height": 7,
     "walls": [
       {
+        "x": 2,
+        "y": 1
+      },
+      {
         "x": 3,
-        "y": 4
+        "y": 1
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 5
+      },
+      {
+        "x": 4,
+        "y": 1
       },
       {
         "x": 4,
         "y": 2
       },
       {
-        "x": 2,
+        "x": 4,
         "y": 4
       },
       {
-        "x": 1,
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 5
+      },
+      {
+        "x": 6,
         "y": 3
       },
       {
-        "x": 0,
-        "y": 4
-      },
-      {
-        "x": 2,
-        "y": 1
+        "x": 6,
+        "y": 5
       }
     ],
     "body": [
       {
-        "x": 2,
-        "y": 0
+        "x": 1,
+        "y": 5
       },
       {
         "x": 1,
-        "y": 0
-      },
-      {
-        "x": 1,
-        "y": 1
+        "y": 6
       },
       {
         "x": 0,
-        "y": 1
+        "y": 6
+      },
+      {
+        "x": 0,
+        "y": 5
       }
     ],
     "receptors": [
       {
         "marker": "A",
         "cell": {
-          "x": 3,
-          "y": 2
+          "x": 0,
+          "y": 1
         }
       },
       {
         "marker": "B",
         "cell": {
+          "x": 7,
+          "y": 4
+        }
+      },
+      {
+        "marker": "C",
+        "cell": {
           "x": 3,
-          "y": 1
+          "y": 6
         }
       }
     ],
@@ -339,41 +367,53 @@ export const dailyBoards: readonly ContentPuzzle[] = [
       {
         "marker": "A",
         "a": {
-          "x": 3,
-          "y": 3
+          "x": 2,
+          "y": 0
         },
         "b": {
-          "x": 4,
-          "y": 3
+          "x": 3,
+          "y": 0
         }
       },
       {
         "marker": "B",
         "a": {
+          "x": 6,
+          "y": 6
+        },
+        "b": {
+          "x": 5,
+          "y": 6
+        }
+      },
+      {
+        "marker": "C",
+        "a": {
           "x": 2,
-          "y": 3
+          "y": 4
         },
         "b": {
           "x": 3,
-          "y": 3
+          "y": 4
         }
       }
     ],
     "goal": {
       "kind": "fusion",
       "egg": {
-        "x": 4,
+        "x": 3,
         "y": 4
       },
       "dock": {
         "x": 2,
-        "y": 3
+        "y": 6
       }
     },
-    "difficulty": "easy",
+    "difficulty": "hard",
     "tags": [
-      "2 membranes",
-      "tight corners"
+      "deep",
+      "three membranes",
+      "long route"
     ],
     "rulesVersion": 1
   },
@@ -461,64 +501,95 @@ export const dailyBoards: readonly ContentPuzzle[] = [
   },
   {
     "id": "daily-05",
-    "title": "Threading the Needle",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
+    "title": "Threading Deeper",
+    "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
     "lesson": "Daily chamber",
-    "width": 6,
-    "height": 5,
+    "width": 8,
+    "height": 7,
     "walls": [
+      {
+        "x": 1,
+        "y": 3
+      },
+      {
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 2,
+        "y": 5
+      },
       {
         "x": 3,
         "y": 1
       },
       {
-        "x": 2,
-        "y": 1
+        "x": 3,
+        "y": 2
       },
       {
-        "x": 2,
+        "x": 3,
         "y": 4
       },
       {
-        "x": 2,
+        "x": 3,
+        "y": 5
+      },
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 4,
         "y": 3
       },
       {
-        "x": 2,
-        "y": 2
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 1
       }
     ],
     "body": [
       {
-        "x": 5,
-        "y": 4
+        "x": 6,
+        "y": 5
       },
       {
-        "x": 5,
-        "y": 3
+        "x": 6,
+        "y": 6
       },
       {
-        "x": 5,
-        "y": 2
+        "x": 7,
+        "y": 6
       },
       {
-        "x": 5,
-        "y": 1
+        "x": 7,
+        "y": 5
       }
     ],
     "receptors": [
       {
         "marker": "A",
         "cell": {
-          "x": 4,
-          "y": 2
+          "x": 7,
+          "y": 1
         }
       },
       {
         "marker": "B",
         "cell": {
           "x": 0,
-          "y": 1
+          "y": 4
+        }
+      },
+      {
+        "marker": "C",
+        "cell": {
+          "x": 4,
+          "y": 6
         }
       }
     ],
@@ -526,22 +597,33 @@ export const dailyBoards: readonly ContentPuzzle[] = [
       {
         "marker": "A",
         "a": {
-          "x": 3,
+          "x": 5,
           "y": 0
         },
         "b": {
-          "x": 2,
+          "x": 4,
           "y": 0
         }
       },
       {
         "marker": "B",
         "a": {
-          "x": 0,
+          "x": 1,
+          "y": 6
+        },
+        "b": {
+          "x": 2,
+          "y": 6
+        }
+      },
+      {
+        "marker": "C",
+        "a": {
+          "x": 5,
           "y": 4
         },
         "b": {
-          "x": 1,
+          "x": 4,
           "y": 4
         }
       }
@@ -549,19 +631,19 @@ export const dailyBoards: readonly ContentPuzzle[] = [
     "goal": {
       "kind": "fusion",
       "egg": {
-        "x": 1,
-        "y": 2
+        "x": 4,
+        "y": 4
       },
       "dock": {
-        "x": 0,
-        "y": 4
+        "x": 5,
+        "y": 6
       }
     },
     "difficulty": "hard",
     "tags": [
-      "2 membranes",
-      "long route",
-      "tight corners"
+      "deep",
+      "three membranes",
+      "long route"
     ],
     "rulesVersion": 1
   },
@@ -1054,68 +1136,95 @@ export const dailyBoards: readonly ContentPuzzle[] = [
   },
   {
     "id": "daily-11",
-    "title": "The Second Receptor",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
+    "title": "The Long Detour",
+    "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
     "lesson": "Daily chamber",
-    "width": 6,
-    "height": 5,
+    "width": 8,
+    "height": 7,
     "walls": [
       {
+        "x": 2,
+        "y": 5
+      },
+      {
         "x": 3,
+        "y": 1
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 5
+      },
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 4,
         "y": 2
       },
       {
         "x": 4,
-        "y": 3
-      },
-      {
-        "x": 2,
         "y": 4
       },
       {
-        "x": 3,
-        "y": 1
-      },
-      {
         "x": 4,
+        "y": 5
+      },
+      {
+        "x": 5,
         "y": 1
       },
       {
-        "x": 3,
-        "y": 0
+        "x": 6,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 3
       }
     ],
     "body": [
       {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 0
+      },
+      {
         "x": 0,
-        "y": 2
+        "y": 0
       },
       {
-        "x": 1,
-        "y": 2
-      },
-      {
-        "x": 1,
-        "y": 3
-      },
-      {
-        "x": 1,
-        "y": 4
+        "x": 0,
+        "y": 1
       }
     ],
     "receptors": [
       {
         "marker": "A",
         "cell": {
-          "x": 2,
-          "y": 1
+          "x": 0,
+          "y": 5
         }
       },
       {
         "marker": "B",
         "cell": {
-          "x": 1,
-          "y": 1
+          "x": 7,
+          "y": 2
+        }
+      },
+      {
+        "marker": "C",
+        "cell": {
+          "x": 3,
+          "y": 0
         }
       }
     ],
@@ -1123,22 +1232,33 @@ export const dailyBoards: readonly ContentPuzzle[] = [
       {
         "marker": "A",
         "a": {
-          "x": 3,
-          "y": 3
+          "x": 2,
+          "y": 6
         },
         "b": {
           "x": 3,
-          "y": 4
+          "y": 6
         }
       },
       {
         "marker": "B",
         "a": {
-          "x": 2,
-          "y": 1
+          "x": 6,
+          "y": 0
         },
         "b": {
+          "x": 5,
+          "y": 0
+        }
+      },
+      {
+        "marker": "C",
+        "a": {
           "x": 2,
+          "y": 2
+        },
+        "b": {
+          "x": 3,
           "y": 2
         }
       }
@@ -1146,19 +1266,19 @@ export const dailyBoards: readonly ContentPuzzle[] = [
     "goal": {
       "kind": "fusion",
       "egg": {
-        "x": 4,
-        "y": 0
+        "x": 3,
+        "y": 2
       },
       "dock": {
-        "x": 5,
-        "y": 2
+        "x": 2,
+        "y": 0
       }
     },
     "difficulty": "hard",
     "tags": [
-      "2 membranes",
-      "long route",
-      "tight corners"
+      "deep",
+      "three membranes",
+      "long route"
     ],
     "rulesVersion": 1
   },
@@ -1465,12 +1585,16 @@ export const dailyBoards: readonly ContentPuzzle[] = [
   },
   {
     "id": "daily-15",
-    "title": "Double Lock",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
+    "title": "Tailwind",
+    "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
     "lesson": "Daily chamber",
-    "width": 5,
-    "height": 6,
+    "width": 8,
+    "height": 7,
     "walls": [
+      {
+        "x": 1,
+        "y": 1
+      },
       {
         "x": 1,
         "y": 3
@@ -1481,52 +1605,75 @@ export const dailyBoards: readonly ContentPuzzle[] = [
       },
       {
         "x": 3,
-        "y": 2
+        "y": 1
       },
       {
-        "x": 0,
+        "x": 3,
         "y": 2
       },
       {
         "x": 3,
-        "y": 0
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 5
       },
       {
         "x": 4,
         "y": 1
-      }
-    ],
-    "body": [
-      {
-        "x": 3,
-        "y": 3
       },
       {
         "x": 4,
         "y": 3
-      },
-      {
-        "x": 4,
-        "y": 4
       },
       {
         "x": 4,
         "y": 5
+      },
+      {
+        "x": 5,
+        "y": 5
+      }
+    ],
+    "body": [
+      {
+        "x": 6,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 0
+      },
+      {
+        "x": 7,
+        "y": 0
+      },
+      {
+        "x": 7,
+        "y": 1
       }
     ],
     "receptors": [
       {
         "marker": "A",
         "cell": {
-          "x": 0,
-          "y": 4
+          "x": 7,
+          "y": 5
         }
       },
       {
         "marker": "B",
         "cell": {
-          "x": 2,
-          "y": 4
+          "x": 0,
+          "y": 2
+        }
+      },
+      {
+        "marker": "C",
+        "cell": {
+          "x": 4,
+          "y": 0
         }
       }
     ],
@@ -1534,42 +1681,53 @@ export const dailyBoards: readonly ContentPuzzle[] = [
       {
         "marker": "A",
         "a": {
-          "x": 2,
-          "y": 3
+          "x": 5,
+          "y": 6
         },
         "b": {
-          "x": 2,
-          "y": 2
+          "x": 4,
+          "y": 6
         }
       },
       {
         "marker": "B",
         "a": {
           "x": 1,
+          "y": 0
+        },
+        "b": {
+          "x": 2,
+          "y": 0
+        }
+      },
+      {
+        "marker": "C",
+        "a": {
+          "x": 5,
           "y": 2
         },
         "b": {
-          "x": 1,
-          "y": 1
+          "x": 4,
+          "y": 2
         }
       }
     ],
     "goal": {
       "kind": "fusion",
       "egg": {
-        "x": 2,
-        "y": 0
+        "x": 4,
+        "y": 2
       },
       "dock": {
-        "x": 0,
-        "y": 1
+        "x": 5,
+        "y": 0
       }
     },
     "difficulty": "hard",
     "tags": [
-      "2 membranes",
-      "long route",
-      "tight corners"
+      "deep",
+      "three membranes",
+      "long route"
     ],
     "rulesVersion": 1
   },
@@ -1880,64 +2038,95 @@ export const dailyBoards: readonly ContentPuzzle[] = [
   },
   {
     "id": "daily-19",
-    "title": "Both Keys",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
+    "title": "Three Locks Deep",
+    "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
     "lesson": "Daily chamber",
-    "width": 5,
-    "height": 5,
+    "width": 7,
+    "height": 8,
     "walls": [
+      {
+        "x": 1,
+        "y": 2
+      },
       {
         "x": 1,
         "y": 3
       },
       {
+        "x": 1,
+        "y": 4
+      },
+      {
         "x": 2,
-        "y": 3
+        "y": 4
       },
       {
         "x": 3,
         "y": 3
       },
       {
-        "x": 0,
+        "x": 3,
+        "y": 6
+      },
+      {
+        "x": 4,
         "y": 4
       },
       {
-        "x": 0,
+        "x": 5,
         "y": 3
+      },
+      {
+        "x": 5,
+        "y": 4
+      },
+      {
+        "x": 5,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 6
       }
     ],
     "body": [
       {
-        "x": 4,
+        "x": 5,
         "y": 1
       },
       {
-        "x": 3,
+        "x": 6,
         "y": 1
       },
       {
-        "x": 2,
-        "y": 1
+        "x": 6,
+        "y": 0
       },
       {
-        "x": 1,
-        "y": 1
+        "x": 5,
+        "y": 0
       }
     ],
     "receptors": [
       {
         "marker": "A",
         "cell": {
-          "x": 0,
+          "x": 1,
           "y": 0
         }
       },
       {
         "marker": "B",
         "cell": {
-          "x": 1,
-          "y": 2
+          "x": 4,
+          "y": 7
+        }
+      },
+      {
+        "marker": "C",
+        "cell": {
+          "x": 6,
+          "y": 3
         }
       }
     ],
@@ -1945,16 +2134,27 @@ export const dailyBoards: readonly ContentPuzzle[] = [
       {
         "marker": "A",
         "a": {
-          "x": 1,
+          "x": 0,
           "y": 2
         },
         "b": {
-          "x": 2,
-          "y": 2
+          "x": 0,
+          "y": 3
         }
       },
       {
         "marker": "B",
+        "a": {
+          "x": 6,
+          "y": 6
+        },
+        "b": {
+          "x": 6,
+          "y": 5
+        }
+      },
+      {
+        "marker": "C",
         "a": {
           "x": 4,
           "y": 2
@@ -1968,19 +2168,19 @@ export const dailyBoards: readonly ContentPuzzle[] = [
     "goal": {
       "kind": "fusion",
       "egg": {
-        "x": 1,
-        "y": 4
+        "x": 4,
+        "y": 3
       },
       "dock": {
-        "x": 4,
-        "y": 4
+        "x": 6,
+        "y": 2
       }
     },
     "difficulty": "hard",
     "tags": [
-      "2 membranes",
-      "long route",
-      "tight corners"
+      "deep",
+      "three membranes",
+      "long route"
     ],
     "rulesVersion": 1
   },
@@ -2273,52 +2473,72 @@ export const dailyBoards: readonly ContentPuzzle[] = [
   },
   {
     "id": "daily-23",
-    "title": "Three Moves Behind",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
+    "title": "The Far Thread",
+    "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
     "lesson": "Daily chamber",
-    "width": 6,
-    "height": 5,
+    "width": 7,
+    "height": 8,
     "walls": [
       {
-        "x": 3,
-        "y": 2
-      },
-      {
-        "x": 2,
-        "y": 2
-      },
-      {
         "x": 1,
-        "y": 2
+        "y": 3
       },
       {
         "x": 1,
         "y": 4
       },
       {
-        "x": 0,
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 1,
+        "y": 6
+      },
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 6
+      },
+      {
+        "x": 4,
+        "y": 4
+      },
+      {
+        "x": 5,
         "y": 2
       },
       {
-        "x": 0,
+        "x": 5,
+        "y": 3
+      },
+      {
+        "x": 5,
         "y": 4
       }
     ],
     "body": [
       {
         "x": 1,
+        "y": 1
+      },
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 0,
         "y": 0
       },
       {
         "x": 1,
-        "y": 1
-      },
-      {
-        "x": 0,
-        "y": 1
-      },
-      {
-        "x": 0,
         "y": 0
       }
     ],
@@ -2327,13 +2547,20 @@ export const dailyBoards: readonly ContentPuzzle[] = [
         "marker": "A",
         "cell": {
           "x": 5,
-          "y": 4
+          "y": 0
         }
       },
       {
         "marker": "B",
         "cell": {
-          "x": 3,
+          "x": 2,
+          "y": 7
+        }
+      },
+      {
+        "marker": "C",
+        "cell": {
+          "x": 0,
           "y": 3
         }
       }
@@ -2342,22 +2569,33 @@ export const dailyBoards: readonly ContentPuzzle[] = [
       {
         "marker": "A",
         "a": {
-          "x": 3,
-          "y": 3
+          "x": 6,
+          "y": 2
         },
         "b": {
-          "x": 3,
-          "y": 4
+          "x": 6,
+          "y": 3
         }
       },
       {
         "marker": "B",
         "a": {
-          "x": 2,
-          "y": 3
+          "x": 0,
+          "y": 6
         },
         "b": {
-          "x": 1,
+          "x": 0,
+          "y": 5
+        }
+      },
+      {
+        "marker": "C",
+        "a": {
+          "x": 2,
+          "y": 2
+        },
+        "b": {
+          "x": 2,
           "y": 3
         }
       }
@@ -2365,19 +2603,19 @@ export const dailyBoards: readonly ContentPuzzle[] = [
     "goal": {
       "kind": "fusion",
       "egg": {
-        "x": 0,
+        "x": 2,
         "y": 3
       },
       "dock": {
-        "x": 2,
-        "y": 4
+        "x": 0,
+        "y": 2
       }
     },
     "difficulty": "hard",
     "tags": [
-      "2 membranes",
-      "long route",
-      "tight corners"
+      "deep",
+      "three membranes",
+      "long route"
     ],
     "rulesVersion": 1
   },
@@ -2693,71 +2931,94 @@ export const dailyBoards: readonly ContentPuzzle[] = [
   },
   {
     "id": "daily-27",
-    "title": "Two-Tone Gate",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
+    "title": "Long Winter Thread",
+    "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
     "lesson": "Daily chamber",
-    "width": 6,
-    "height": 5,
+    "width": 7,
+    "height": 8,
     "walls": [
       {
-        "x": 5,
+        "x": 1,
         "y": 3
+      },
+      {
+        "x": 1,
+        "y": 4
+      },
+      {
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 2,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 1
+      },
+      {
+        "x": 3,
+        "y": 4
       },
       {
         "x": 4,
         "y": 3
       },
       {
-        "x": 3,
-        "y": 2
-      },
-      {
-        "x": 1,
-        "y": 2
-      },
-      {
-        "x": 1,
+        "x": 5,
         "y": 1
       },
       {
         "x": 5,
-        "y": 4
+        "y": 2
       },
       {
-        "x": 2,
-        "y": 1
+        "x": 5,
+        "y": 3
+      },
+      {
+        "x": 5,
+        "y": 4
       }
     ],
     "body": [
       {
-        "x": 2,
-        "y": 4
+        "x": 5,
+        "y": 6
       },
       {
-        "x": 2,
-        "y": 3
+        "x": 6,
+        "y": 6
       },
       {
-        "x": 3,
-        "y": 3
+        "x": 6,
+        "y": 7
       },
       {
-        "x": 3,
-        "y": 4
+        "x": 5,
+        "y": 7
       }
     ],
     "receptors": [
       {
         "marker": "A",
         "cell": {
-          "x": 4,
-          "y": 0
+          "x": 1,
+          "y": 7
         }
       },
       {
         "marker": "B",
         "cell": {
-          "x": 1,
+          "x": 4,
+          "y": 0
+        }
+      },
+      {
+        "marker": "C",
+        "cell": {
+          "x": 6,
           "y": 4
         }
       }
@@ -2766,42 +3027,53 @@ export const dailyBoards: readonly ContentPuzzle[] = [
       {
         "marker": "A",
         "a": {
-          "x": 5,
-          "y": 2
+          "x": 0,
+          "y": 5
         },
         "b": {
-          "x": 4,
-          "y": 2
+          "x": 0,
+          "y": 4
         }
       },
       {
         "marker": "B",
         "a": {
-          "x": 0,
-          "y": 2
+          "x": 6,
+          "y": 1
         },
         "b": {
-          "x": 0,
-          "y": 1
+          "x": 6,
+          "y": 2
+        }
+      },
+      {
+        "marker": "C",
+        "a": {
+          "x": 4,
+          "y": 5
+        },
+        "b": {
+          "x": 4,
+          "y": 4
         }
       }
     ],
     "goal": {
       "kind": "fusion",
       "egg": {
-        "x": 3,
-        "y": 1
+        "x": 4,
+        "y": 4
       },
       "dock": {
-        "x": 5,
-        "y": 2
+        "x": 6,
+        "y": 5
       }
     },
     "difficulty": "hard",
     "tags": [
-      "2 membranes",
-      "long route",
-      "tight corners"
+      "deep",
+      "three membranes",
+      "long route"
     ],
     "rulesVersion": 1
   },

@@ -2,7 +2,16 @@ import type { Direction } from '../../shared/puzzle';
 import { isDirectionValue } from '../../shared/daily';
 
 const TUTORIAL_KEY = 'zf.seen-tutorial.v1';
-const DRAFT_PREFIX = 'zf.draft.v1.';
+const DRAFT_PREFIX = 'zf.draft.v1';
+
+/**
+ * Drafts belong to one board. A revised board reads a new key, so a route
+ * saved against the previous version of today's chamber is never replayed.
+ */
+const draftKey = (date: string, revision: number): string =>
+  revision > 1
+    ? `${DRAFT_PREFIX}.${date}.r${revision}`
+    : `${DRAFT_PREFIX}.${date}`;
 
 const safeRead = (key: string): string | null => {
   try {
@@ -35,8 +44,8 @@ export const markTutorialSeen = (): void => {
   safeWrite(TUTORIAL_KEY, '1');
 };
 
-export const loadDraft = (date: string): Direction[] | null => {
-  const raw = safeRead(`${DRAFT_PREFIX}${date}`);
+export const loadDraft = (date: string, revision = 1): Direction[] | null => {
+  const raw = safeRead(draftKey(date, revision));
   if (!raw) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -54,13 +63,19 @@ export const loadDraft = (date: string): Direction[] | null => {
   }
 };
 
-export const saveDraft = (date: string, moves: readonly Direction[]): void => {
+export const saveDraft = (
+  date: string,
+  moves: readonly Direction[],
+  revision = 1
+): void => {
   safeWrite(
-    `${DRAFT_PREFIX}${date}`,
+    draftKey(date, revision),
     JSON.stringify({ v: 1, moves })
   );
 };
 
-export const clearDraft = (date: string): void => {
-  safeRemove(`${DRAFT_PREFIX}${date}`);
+export const clearDraft = (date: string, revision = 1): void => {
+  safeRemove(draftKey(date, revision));
+  // Drop the superseded draft too, so it cannot come back after a revision.
+  if (revision > 1) safeRemove(`${DRAFT_PREFIX}.${date}`);
 };

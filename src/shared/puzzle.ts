@@ -42,7 +42,17 @@ export type ContentPuzzle = Puzzle & {
   difficulty: Difficulty;
   tags: readonly string[];
   rulesVersion: number;
+  /**
+   * Bumped whenever the board geometry of an already-published day changes.
+   * Saved routes and completions are keyed by it, so an edited board can never
+   * show a route or a finished result from the previous version.
+   */
+  boardRevision?: number;
 };
+
+/** Storage revision of a board. Unset means the original, revision 1. */
+export const contentRevision = (puzzle: ContentPuzzle): number =>
+  puzzle.boardRevision ?? 1;
 
 export type BlockReason =
   | { kind: 'out-of-bounds' }
@@ -74,7 +84,8 @@ export const parseDirections = (value: unknown): Direction[] | null => {
 };
 
 export const RULES_VERSION = 1;
-export const CONTENT_VERSION = 1;
+/** Bumped for every shipped content/UI build; surfaced on the daily post. */
+export const CONTENT_VERSION = 2;
 
 export const DIRECTIONS: readonly Direction[] = ['up', 'left', 'down', 'right'];
 

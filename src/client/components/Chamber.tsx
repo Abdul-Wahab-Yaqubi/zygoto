@@ -1,4 +1,11 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type TouchEvent as ReactTouchEvent,
+} from 'react';
 import {
   DIRECTION_LABELS,
   cellLabel,
@@ -15,6 +22,8 @@ import {
   type Puzzle,
 } from '../../shared/puzzle';
 import { solve, solveFrom } from '../../shared/solver';
+import type { EggMood } from '../lib/characters';
+import { HintIcon, RestartIcon, UndoIcon } from './Icons';
 import { PuzzleBoard } from './PuzzleBoard';
 
 type Feedback = { tone: 'info' | 'warn' | 'good'; text: string };
@@ -58,39 +67,28 @@ const blockMessage = (
   const tip = tipOf(body);
   switch (reason.kind) {
     case 'out-of-bounds':
-      return 'Blocked — that is the edge of the chamber.';
+      return 'That is the edge of the chamber.';
     case 'wall':
-      return 'Blocked — a wall.';
+      return 'A wall is in the way.';
     case 'body':
-      return 'Blocked — the body is in the way. Only the cell your tail tip is leaving frees up.';
+      return 'The body is in the way — only the cell the tip leaves frees up.';
     case 'membrane':
-      return `Blocked — membrane ${reason.markers.join('/')} is closed. The head is at ${cellLabel(
-        headOf(body)
-      )} and the tip is at ${cellLabel(
+      return `Membrane ${reason.markers.join('/')} is closed. The tip is at ${cellLabel(
         tip
-      )}. Only the tail tip opens a membrane, and only once it arrives.`;
+      )}; it opens a gate only once it arrives.`;
     case 'egg-not-docked':
-      return `Blocked — the egg only accepts a simultaneous dock. Your tip is at ${cellLabel(
+      return `The egg needs a simultaneous dock. Your tip is at ${cellLabel(
         tip
       )}; the dock is at ${dockLabel(puzzle) ?? '?'}.`;
   }
 };
 
-const gateSummary = (puzzle: Puzzle, body: Body): string => {
-  if (puzzle.receptors.length === 0) return 'none';
-  const open = openMarkers(puzzle, tipOf(body));
-  return puzzle.receptors
-    .map(
-      (receptor) =>
-        `${receptor.marker} ${open.includes(receptor.marker) ? 'open' : 'closed'}`
-    )
-    .join(' · ');
-};
-
 const arrivalMessage = (puzzle: Puzzle, body: Body): string | null => {
   const open = openMarkers(puzzle, tipOf(body));
   if (open.length === 0) return null;
-  return `Tip is on receptor ${open.join('/')}. Membrane ${open.join('/')} is open now — the head still has to get there.`;
+  return `Tip on receptor ${open.join('/')} — membrane ${open.join(
+    '/'
+  )} is open now. Get the head there.`;
 };
 
 type InitialState = {
@@ -121,6 +119,17 @@ const replayInitial = (
   return { bodies, moves: accepted, won };
 };
 
+const facingOf = (body: Body): Direction => {
+  const dx = body[0].x - body[1].x;
+  const dy = body[0].y - body[1].y;
+  if (dx === 1) return 'right';
+  if (dx === -1) return 'left';
+  if (dy === 1) return 'down';
+  return 'up';
+};
+
+const SWIPE_MIN = 22;
+
 export const Chamber = ({
   puzzle,
   initialMoves = [],
@@ -138,16 +147,33 @@ export const Chamber = ({
   );
   const [feedback, setFeedback] = useState<Feedback>({
     tone: 'info',
-    text: puzzle.objective,
+    text: 'Arrow keys, WASD or swipe. The tip opens a gate three moves after the head passes the receptor.',
   });
   const [hintDirection, setHintDirection] = useState<Direction | null>(null);
   const [hintsUsed, setHintsUsed] = useState(0);
+  const [blockedPulse, setBlockedPulse] = useState(0);
   const boardRef = useRef<HTMLDivElement>(null);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const swipedAt = useRef(0);
 
   const body = session.bodies.at(-1) ?? puzzle.body;
   const moveCount = session.moves.length;
   const optimal = solve(puzzle).moves.length;
   const solved = session.won;
+  const openNow = openMarkers(puzzle, tipOf(body));
+  const mood: EggMood = solved
+    ? 'happy'
+    : blockedPulse > 0
+      ? 'blocked'
+      : openNow.length > 0
+        ? 'waiting'
+        : 'idle';
+
+  useEffect(() => {
+    if (blockedPulse === 0) return;
+    const timer = window.setTimeout(() => setBlockedPulse(0), 900);
+    return () => window.clearTimeout(timer);
+  }, [blockedPulse]);
 
   const commit = (next: InitialState) => {
     setSession(next);
@@ -163,6 +189,7 @@ export const Chamber = ({
     if (solved || locked) return;
     const outcome = move(puzzle, body, direction);
     if (outcome.kind === 'blocked') {
+      setBlockedPulse((pulse) => pulse + 1);
       setFeedback({
         tone: 'warn',
         text: blockMessage(outcome.reason, puzzle, body),
@@ -196,13 +223,15 @@ export const Chamber = ({
       tone: 'info',
       text:
         arrival ??
-        `Head at ${cellLabel(headOf(outcome.body))} · tip at ${cellLabel(
+        `Head ${cellLabel(headOf(outcome.body))} · tip ${cellLabel(
           tipOf(outcome.body)
-        )}. The tip is three cells behind.`,
+        )}. The tip trails three cells behind.`,
     });
   };
 
   const pickCell = (cell: Cell) => {
+    // A swipe also ends on a cell; do not move twice for one gesture.
+    if (Date.now() - swipedAt.current < 350) return;
     boardRef.current?.focus();
     const head = headOf(body);
     const direction = (['up', 'left', 'down', 'right'] as const).find(
@@ -211,7 +240,7 @@ export const Chamber = ({
     if (!direction) {
       setFeedback({
         tone: 'warn',
-        text: 'Pick a cell next to the head, or use the arrows.',
+        text: 'Pick a cell next to the head, or swipe.',
       });
       return;
     }
@@ -224,6 +253,28 @@ export const Chamber = ({
     if (!direction) return;
     event.preventDefault();
     play(direction);
+  };
+
+  const onTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    touchRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const onTouchEnd = (event: ReactTouchEvent<HTMLDivElement>) => {
+    const start = touchRef.current;
+    touchRef.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
+    swipedAt.current = Date.now();
+    if (Math.abs(dx) > Math.abs(dy)) {
+      play(dx > 0 ? 'right' : 'left');
+    } else {
+      play(dy > 0 ? 'down' : 'up');
+    }
   };
 
   const undo = () => {
@@ -260,33 +311,29 @@ export const Chamber = ({
     });
     setFeedback({
       tone: 'info',
-      text: `Hint: ${DIRECTION_LABELS[direction].toLowerCase()}. The shortest route from here is ${result.moves.length} moves.`,
+      text: `Hint: ${DIRECTION_LABELS[direction].toLowerCase()}. From here the route takes ${result.moves.length} moves.`,
     });
   };
 
   return (
     <>
       <section className="frame">
-        <div className="readout">
-          <span>HEAD {cellLabel(headOf(body))}</span>
-          <span>TIP {cellLabel(tipOf(body))}</span>
-          <span className="readout-gates">
-            GATES {gateSummary(puzzle, body)}
-          </span>
-        </div>
-
         <div
           className="board-wrap"
           ref={boardRef}
           tabIndex={0}
           role="application"
-          aria-label="Puzzle board. Arrow keys or W A S D move the head. You can also tap a cell next to the head."
+          aria-label="Puzzle board. Arrow keys or W A S D move the head. Swipe or tap a cell next to the head on touch screens."
           onKeyDown={onKeyDown}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
         >
           <PuzzleBoard
             puzzle={puzzle}
             body={body}
             hintDirection={hintDirection}
+            mood={mood}
+            facing={facingOf(body)}
             onPick={pickCell}
           />
           {overlay}
@@ -298,13 +345,35 @@ export const Chamber = ({
       </section>
 
       <div className="actions">
-        <button onClick={undo} disabled={session.bodies.length <= 1 || solved}>
-          Undo
+        <button
+          className="action-button"
+          onClick={undo}
+          disabled={session.bodies.length <= 1 || solved}
+          aria-label="Undo the last move"
+          title="Undo (free)"
+        >
+          <UndoIcon />
+          <span>Undo</span>
         </button>
-        <button onClick={restart}>Restart</button>
+        <button
+          className="action-button"
+          onClick={restart}
+          aria-label="Restart the chamber"
+          title="Restart (free)"
+        >
+          <RestartIcon />
+          <span>Restart</span>
+        </button>
         {allowHint ? (
-          <button onClick={requestHint} disabled={solved}>
-            Hint
+          <button
+            className="action-button"
+            onClick={requestHint}
+            disabled={solved}
+            aria-label="Show a hint"
+            title="Hint"
+          >
+            <HintIcon />
+            <span>Hint</span>
           </button>
         ) : null}
         <span className="move-count" aria-live="polite">
@@ -347,27 +416,6 @@ export const Chamber = ({
         >
           →
         </button>
-      </div>
-
-      <div className="legend">
-        <span>
-          <i className="glyph glyph-head" aria-hidden="true" /> head
-        </span>
-        <span>
-          <i className="glyph glyph-body" aria-hidden="true" /> body
-        </span>
-        <span>
-          <i className="glyph glyph-tip" aria-hidden="true" /> tail tip
-        </span>
-        <span>
-          <i className="glyph glyph-receptor" aria-hidden="true" /> receptor
-        </span>
-        <span>
-          <i className="glyph glyph-gate" aria-hidden="true" /> membrane
-        </span>
-        <span>
-          <i className="glyph glyph-dock" aria-hidden="true" /> dock
-        </span>
       </div>
     </>
   );

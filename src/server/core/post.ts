@@ -1,6 +1,7 @@
 import { context, reddit, redis } from '@devvit/web/server';
 import { CONTENT_VERSION, RULES_VERSION } from '../../shared/puzzle';
 import { dayNumber, formatDateLabel, todayKey } from '../../shared/daily';
+import { CONTENT_HASH } from '../content/puzzles';
 import { boardForDate } from './daily';
 
 export type EnsureStatus =
@@ -21,9 +22,60 @@ const DAILY_TTL_SECONDS = 90 * 24 * 60 * 60;
 
 const dailyKey = (date: string) => `daily:${date}`;
 const lockKey = (date: string) => `daily:${date}:lock`;
+const stampKey = (date: string) => `daily:${date}:stamp`;
 
 const readDaily = async (date: string) =>
   redis.hGetAll(dailyKey(date));
+
+/** Identifies the content build that the post should be talking about. */
+const contentStamp = (): string => `v${CONTENT_VERSION}.${CONTENT_HASH}`;
+
+/**
+ * A post cannot have its title edited after submission, so a content update is
+ * announced as a comment on the daily thread. This runs at most once per
+ * content build and is safe to retry: the stamp is written only after Reddit
+ * accepts the comment, and a short lock prevents duplicate comments.
+ */
+const announceContentUpdate = async (
+  date: string,
+  postId: string,
+  record: Record<string, string>
+): Promise<boolean> => {
+  const stamp = contentStamp();
+  if (record.contentStamp === stamp) return false;
+  const board = boardForDate(date);
+  if (!board) return false;
+
+  const token = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const acquired = await redis.set(stampKey(date), token, {
+    nx: true,
+    expiration: new Date(Date.now() + LOCK_SECONDS * 1000),
+  });
+  if (!acquired) return false;
+
+  try {
+    const text = [
+      `**Chamber update — content ${stamp}**`,
+      '',
+      `Today’s board is now **${board.title}** (${board.width}×${board.height}, ${
+        board.membranes.length
+      } membranes, ${board.difficulty}).`,
+      'Routes and results saved against the earlier version of this day were cleared, so nobody carries a stale finish. Undo and restart stay free.',
+    ].join('\n');
+    await reddit.submitComment({
+      id: postId as `t3_${string}`,
+      text,
+      runAs: 'APP',
+    });
+    await redis.hSet(dailyKey(date), { contentStamp: stamp });
+    return true;
+  } catch (error) {
+    console.error(`content update comment failed for ${date}`, error);
+    return false;
+  } finally {
+    await redis.del(stampKey(date));
+  }
+};
 
 /**
  * Retry-safe daily post orchestration.
@@ -39,10 +91,13 @@ export const ensureDailyPost = async (
   const status = record.status;
 
   if (status === 'ready' && record.postId) {
+    const announced = await announceContentUpdate(date, record.postId, record);
     return {
       status: 'ready',
       postId: record.postId,
-      message: 'Today’s post already exists.',
+      message: announced
+        ? `Today’s post exists and now carries a content ${contentStamp()} update note.`
+        : 'Today’s post already exists.',
     };
   }
   if (status === 'suppressed') {
@@ -132,6 +187,7 @@ export const ensureDailyPost = async (
       status: 'ready',
       postId: post.id,
       updatedAt: String(Date.now()),
+      contentStamp: contentStamp(),
     });
     await redis.expire(dailyKey(date), DAILY_TTL_SECONDS);
     await redis.hSet(`post:${post.id}`, { date, puzzleId: board.id });

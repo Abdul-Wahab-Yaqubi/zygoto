@@ -7,14 +7,18 @@ import {
   step,
   tipOf,
 } from '../../shared/puzzle';
+import { BodySegment, EggFace, SpermHead, TailTip } from './Characters';
+import { MARKER_COLORS, lookToward, type EggMood } from '../lib/characters';
 
 const CELL = 64;
-const SEGMENT = 26;
+const GAP = 2;
 
 type PuzzleBoardProps = {
   puzzle: Puzzle;
   body: Body;
   hintDirection: Direction | null;
+  mood: EggMood;
+  facing: Direction;
   onPick: (cell: Cell) => void;
 };
 
@@ -23,10 +27,19 @@ const centerOf = (cell: Cell) => ({
   y: cell.y * CELL + CELL / 2,
 });
 
+const FACING_VECTOR: Record<Direction, { x: number; y: number }> = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+};
+
 export const PuzzleBoard = ({
   puzzle,
   body,
   hintDirection,
+  mood,
+  facing,
   onPick,
 }: PuzzleBoardProps) => {
   const head = body[0];
@@ -67,13 +80,18 @@ export const PuzzleBoard = ({
     const b = centerOf(membrane.b);
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const vertical = membrane.a.x !== membrane.b.x;
-    const reach = CELL * 0.36;
+    const reach = CELL * 0.37;
     const isOpen = open.includes(membrane.marker);
+    const color = MARKER_COLORS[membrane.marker];
+    // Sit the badge a quarter of the way along the edge so it never lands on
+    // the egg or a receptor sharing the cell.
+    const badge = { x: a.x + (b.x - a.x) * 0.28, y: a.y + (b.y - a.y) * 0.28 };
 
     return (
       <g
         key={`${membrane.marker}-${cellKey(membrane.a)}-${cellKey(membrane.b)}`}
         className={isOpen ? 'membrane is-open' : 'membrane is-closed'}
+        style={{ color }}
       >
         <line
           className="membrane-bar"
@@ -82,8 +100,8 @@ export const PuzzleBoard = ({
           x2={vertical ? mid.x : mid.x + reach}
           y2={vertical ? mid.y + reach : mid.y}
         />
-        <circle className="membrane-badge" cx={mid.x} cy={mid.y} r={9} />
-        <text className="membrane-label" x={mid.x} y={mid.y + 3.5}>
+        <circle className="membrane-badge" cx={badge.x} cy={badge.y} r={10} />
+        <text className="membrane-label" x={badge.x} y={badge.y + 3.5}>
           {membrane.marker}
         </text>
       </g>
@@ -92,6 +110,14 @@ export const PuzzleBoard = ({
 
   const xAxis = Array.from({ length: puzzle.width }, (_, index) => index);
   const yAxis = Array.from({ length: puzzle.height }, (_, index) => index);
+
+  const headPoint = centerOf(head);
+  const eggPoint =
+    puzzle.goal.kind === 'fusion' ? centerOf(puzzle.goal.egg) : null;
+  const facingVector = FACING_VECTOR[facing];
+  const headLook = { x: facingVector.x * 2.2, y: facingVector.y * 2.2 };
+  const eggLook = lookToward(eggPoint ?? headPoint, headPoint);
+  const tipPoint = centerOf(tip);
 
   return (
     <svg
@@ -102,6 +128,25 @@ export const PuzzleBoard = ({
         head
       )}. Tail tip at ${cellLabel(tip)}. Membranes: ${gateState}.`}
     >
+      <defs>
+        <linearGradient id="zf-head" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0%" stopColor="#ffa07a" />
+          <stop offset="100%" stopColor="#ff5f8d" />
+        </linearGradient>
+        <linearGradient id="zf-egg" x1="0" y1="0" x2="0.3" y2="1">
+          <stop offset="0%" stopColor="#d7fff2" />
+          <stop offset="100%" stopColor="#6fdec4" />
+        </linearGradient>
+        <linearGradient id="zf-dock" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffe9a8" />
+          <stop offset="100%" stopColor="#ffc861" />
+        </linearGradient>
+        <radialGradient id="zf-tip" cx="0.35" cy="0.3" r="0.9">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#ffe27a" />
+        </radialGradient>
+      </defs>
+
       <g>
         {yAxis.map((y) => (
           <g key={`row-${y}`}>
@@ -113,10 +158,11 @@ export const PuzzleBoard = ({
                 <rect
                   key={key}
                   className={solid ? 'cell cell-wall' : 'cell'}
-                  x={x * CELL}
-                  y={y * CELL}
-                  width={CELL}
-                  height={CELL}
+                  x={x * CELL + GAP}
+                  y={y * CELL + GAP}
+                  width={CELL - GAP * 2}
+                  height={CELL - GAP * 2}
+                  rx={solid ? 10 : 8}
                 />
               );
             })}
@@ -135,10 +181,6 @@ export const PuzzleBoard = ({
               puzzle.goal.kind === 'reach' &&
               puzzle.goal.cell.x === x &&
               puzzle.goal.cell.y === y;
-            const isEgg =
-              puzzle.goal.kind === 'fusion' &&
-              puzzle.goal.egg.x === x &&
-              puzzle.goal.egg.y === y;
             const isDock =
               puzzle.goal.kind === 'fusion' &&
               puzzle.goal.dock.x === x &&
@@ -147,46 +189,53 @@ export const PuzzleBoard = ({
               <g key={key}>
                 {markers.length > 0 && (
                   <>
+                    {markers.map((marker, index) => (
+                      <g
+                        key={marker}
+                        className="receptor"
+                        style={{
+                          color:
+                            MARKER_COLORS[
+                              marker as keyof typeof MARKER_COLORS
+                            ] ?? '#a97bff',
+                        }}
+                      >
+                        <circle
+                          className="receptor-ring"
+                          cx={point.x + (index - (markers.length - 1) / 2) * 10}
+                          cy={point.y + 20}
+                          r={7}
+                        />
+                        <text
+                          className="receptor-label"
+                          x={point.x + (index - (markers.length - 1) / 2) * 10}
+                          y={point.y + 23.5}
+                        >
+                          {marker}
+                        </text>
+                      </g>
+                    ))}
                     <circle
-                      className="receptor-ring"
+                      className="receptor-halo"
                       cx={point.x}
                       cy={point.y}
-                      r={24}
-                    />
-                    <text
-                      className="receptor-label"
-                      x={point.x - 24}
-                      y={point.y - 17}
-                    >
-                      {markers.join('')}
-                    </text>
-                  </>
-                )}
-                {isEgg && (
-                  <>
-                    <circle
-                      className="egg-ring"
-                      cx={point.x}
-                      cy={point.y}
-                      r={25}
-                    />
-                    <circle
-                      className="egg-core"
-                      cx={point.x}
-                      cy={point.y}
-                      r={13}
+                      r={27}
+                      style={{
+                        stroke:
+                          MARKER_COLORS[
+                            markers[0] as keyof typeof MARKER_COLORS
+                          ] ?? '#a97bff',
+                      }}
                     />
                   </>
                 )}
                 {isDock && (
-                  <>
-                    <rect
-                      className="dock-frame"
-                      x={point.x - 18}
-                      y={point.y - 18}
-                      width={36}
-                      height={36}
-                      rx={8}
+                  <g className="dock">
+                    <circle
+                      className="dock-pad"
+                      cx={point.x}
+                      cy={point.y}
+                      r={19}
                     />
                     <circle
                       className="dock-dot"
@@ -194,10 +243,10 @@ export const PuzzleBoard = ({
                       cy={point.y}
                       r={4}
                     />
-                  </>
+                  </g>
                 )}
                 {isGoalCell && (
-                  <>
+                  <g className="goal">
                     <circle
                       className="goal-ring"
                       cx={point.x}
@@ -210,7 +259,7 @@ export const PuzzleBoard = ({
                       cy={point.y}
                       r={5}
                     />
-                  </>
+                  </g>
                 )}
               </g>
             );
@@ -223,31 +272,17 @@ export const PuzzleBoard = ({
       {legal.map((direction) => {
         const target = step(head, direction);
         const point = centerOf(target);
-        const hinted = hintTarget !== null && hintTarget.x === target.x && hintTarget.y === target.y;
+        const hinted =
+          hintTarget !== null &&
+          hintTarget.x === target.x &&
+          hintTarget.y === target.y;
         return (
           <circle
             key={`legal-${direction}`}
             className={hinted ? 'legal-dot is-hinted' : 'legal-dot'}
             cx={point.x}
             cy={point.y}
-            r={hinted ? 9 : 5}
-          />
-        );
-      })}
-
-      <polyline className="body-line" points={path} />
-
-      {[body[1], body[2]].map((segment, index) => {
-        const point = centerOf(segment);
-        return (
-          <rect
-            key={`segment-${index}`}
-            className="body-segment"
-            x={point.x - SEGMENT / 2}
-            y={point.y - SEGMENT / 2}
-            width={SEGMENT}
-            height={SEGMENT}
-            rx={8}
+            r={hinted ? 9 : 4}
           />
         );
       })}
@@ -255,32 +290,29 @@ export const PuzzleBoard = ({
       {open.length > 0 && (
         <circle
           className="tip-signal"
-          cx={centerOf(tip).x}
-          cy={centerOf(tip).y}
-          r={27}
+          cx={tipPoint.x}
+          cy={tipPoint.y}
+          r={29}
         />
       )}
 
-      <g
-        className="tip"
-        transform={`translate(${centerOf(tip).x} ${centerOf(tip).y}) rotate(45)`}
-      >
-        <rect x={-12} y={-12} width={24} height={24} rx={4} />
-        <circle className="tip-core" r={3.5} />
-      </g>
+      <polyline className="body-line" points={path} />
 
-      <circle
-        className="head"
-        cx={centerOf(head).x}
-        cy={centerOf(head).y}
-        r={18}
-      />
-      <circle
-        className="head-eye"
-        cx={centerOf(head).x + 6}
-        cy={centerOf(head).y - 6}
-        r={4.5}
-      />
+      <BodySegment x={centerOf(body[1]).x} y={centerOf(body[1]).y} />
+      <BodySegment x={centerOf(body[2]).x} y={centerOf(body[2]).y} />
+
+      <TailTip x={tipPoint.x} y={tipPoint.y} ready={open.length > 0} />
+
+      <SpermHead x={headPoint.x} y={headPoint.y} look={headLook} />
+
+      {eggPoint ? (
+        <EggFace
+          x={eggPoint.x}
+          y={eggPoint.y + 1}
+          mood={mood}
+          look={eggLook}
+        />
+      ) : null}
 
       {xAxis.map((x) => (
         <g key={`hit-${x}`}>

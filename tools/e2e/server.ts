@@ -108,6 +108,29 @@ app.post('/harness/seed-legacy', async (c) => {
   return c.json({ status: 'seeded', date, user });
 });
 
+// Test-only: a daily post record from an older content build, so the
+// post-update comment path can be exercised without Reddit.
+app.post('/harness/seed-post', async (c) => {
+  const body: unknown = await c.req.json().catch(() => null);
+  const record =
+    typeof body === 'object' && body !== null
+      ? (body as Record<string, unknown>)
+      : {};
+  const date = typeof record.date === 'string' ? record.date : todayKey();
+  await redis.hSet(`daily:${date}`, {
+    status: 'ready',
+    postId: 't3_stub_seed',
+    updatedAt: String(Date.now()),
+    contentStamp: 'v1.old',
+  });
+  return c.json({ status: 'seeded', date });
+});
+
+app.get('/harness/daily', async (c) => {
+  const date = c.req.query('date') ?? todayKey();
+  return c.json(await redis.hGetAll(`daily:${date}`));
+});
+
 app.post('/harness/identity', async (c) => {
   const body: unknown = await c.req.json().catch(() => null);
   const user =

@@ -228,7 +228,17 @@ log('practice', {
   ),
 });
 
-// 5. guest cannot write
+// 5. an existing post from an older content build gets one update comment
+const seededPost = await post('/harness/seed-post', { date: todayKey() });
+assert.equal(seededPost.status, 200);
+const refreshed = await post('/internal/menu/ensure-daily', {});
+assert.equal(refreshed.status, 200);
+// The stamp is written only after Reddit accepts the update comment.
+const daily = await request(`/harness/daily?date=${todayKey()}`);
+assert.match(String(daily.body.contentStamp), /^v\d+\./);
+log('post content update', { body: refreshed.body, stamp: daily.body.contentStamp });
+
+// 6. guest cannot write
 const guestWrite = await fetch(`${base}/api/progress?user=guest`, {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
@@ -237,7 +247,7 @@ const guestWrite = await fetch(`${base}/api/progress?user=guest`, {
 assert.equal(guestWrite.status, 401);
 log('guest progress', { status: guestWrite.status });
 
-// 6. privacy delete and re-init
+// 7. privacy delete and re-init
 const deleted = await post('/api/privacy/delete', {});
 assert.equal(deleted.status, 200);
 assert.equal(deleted.body.type, 'deleted');

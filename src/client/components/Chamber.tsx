@@ -28,6 +28,8 @@ type ChamberProps = {
   suppressSolved?: boolean;
   overlay?: ReactNode;
   locked?: boolean;
+  allowHint?: boolean;
+  showOptimal?: boolean;
 };
 
 const KEY_DIRECTIONS: Record<string, Direction | undefined> = {
@@ -128,6 +130,8 @@ export const Chamber = ({
   suppressSolved = false,
   overlay = null,
   locked = false,
+  allowHint = true,
+  showOptimal = true,
 }: ChamberProps) => {
   const [session, setSession] = useState<InitialState>(() =>
     replayInitial(puzzle, initialMoves)
@@ -298,12 +302,14 @@ export const Chamber = ({
           Undo
         </button>
         <button onClick={restart}>Restart</button>
-        <button onClick={requestHint} disabled={solved}>
-          Hint
-        </button>
+        {allowHint ? (
+          <button onClick={requestHint} disabled={solved}>
+            Hint
+          </button>
+        ) : null}
         <span className="move-count" aria-live="polite">
           {moveCount} {moveCount === 1 ? 'move' : 'moves'}
-          {moveCount > 0 && optimal > 0 ? ` · shortest ${optimal}` : ''}
+          {moveCount > 0 && showOptimal && optimal > 0 ? ` · shortest ${optimal}` : ''}
           {hintsUsed > 0 ? ' · hint used' : ''}
         </span>
       </div>

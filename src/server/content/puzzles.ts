@@ -8,7 +8,7 @@
  */
 import type { ContentPuzzle } from '../../shared/puzzle';
 
-export const CONTENT_HASH = '15e828cbb236867d';
+export const CONTENT_HASH = 'f190292bff813f23';
 
 export const dailyBoards: readonly ContentPuzzle[] = [
   {
@@ -122,45 +122,73 @@ export const dailyBoards: readonly ContentPuzzle[] = [
   },
   {
     "id": "daily-02",
-    "title": "The Long Way Round",
-    "objective": "Reach the egg with the tail tip on the dock. The membrane opens only while the tip waits on its receptor.",
+    "title": "The Long Thread",
+    "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
     "lesson": "Daily chamber",
-    "width": 5,
-    "height": 5,
+    "width": 8,
+    "height": 7,
     "walls": [
       {
-        "x": 1,
-        "y": 4
+        "x": 2,
+        "y": 1
       },
       {
-        "x": 2,
+        "x": 3,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 5
+      },
+      {
+        "x": 3,
         "y": 3
       },
       {
-        "x": 0,
-        "y": 2
+        "x": 3,
+        "y": 5
       },
       {
         "x": 4,
+        "y": 4
+      },
+      {
+        "x": 4,
+        "y": 2
+      },
+      {
+        "x": 6,
         "y": 3
+      },
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 4,
+        "y": 5
       }
     ],
     "body": [
       {
-        "x": 4,
-        "y": 1
+        "x": 1,
+        "y": 5
       },
       {
-        "x": 3,
-        "y": 1
+        "x": 1,
+        "y": 6
       },
       {
-        "x": 3,
-        "y": 2
+        "x": 0,
+        "y": 6
       },
       {
-        "x": 3,
-        "y": 3
+        "x": 0,
+        "y": 5
       }
     ],
     "receptors": [
@@ -170,35 +198,73 @@ export const dailyBoards: readonly ContentPuzzle[] = [
           "x": 0,
           "y": 1
         }
+      },
+      {
+        "marker": "B",
+        "cell": {
+          "x": 7,
+          "y": 4
+        }
+      },
+      {
+        "marker": "C",
+        "cell": {
+          "x": 3,
+          "y": 6
+        }
       }
     ],
     "membranes": [
       {
         "marker": "A",
         "a": {
-          "x": 1,
-          "y": 3
+          "x": 2,
+          "y": 0
         },
         "b": {
-          "x": 0,
-          "y": 3
+          "x": 3,
+          "y": 0
+        }
+      },
+      {
+        "marker": "B",
+        "a": {
+          "x": 6,
+          "y": 6
+        },
+        "b": {
+          "x": 5,
+          "y": 6
+        }
+      },
+      {
+        "marker": "C",
+        "a": {
+          "x": 2,
+          "y": 4
+        },
+        "b": {
+          "x": 3,
+          "y": 4
         }
       }
     ],
     "goal": {
       "kind": "fusion",
       "egg": {
-        "x": 0,
+        "x": 3,
         "y": 4
       },
       "dock": {
-        "x": 1,
-        "y": 2
+        "x": 2,
+        "y": 6
       }
     },
-    "difficulty": "medium",
+    "difficulty": "hard",
     "tags": [
-      "1 membrane"
+      "deep",
+      "three membranes",
+      "long route"
     ],
     "rulesVersion": 1
   },
@@ -3028,7 +3094,7 @@ export const practiceBoards: readonly ContentPuzzle[] = [
   {
     "id": "practice-1",
     "title": "Practice: Warm Turn",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
+    "objective": "Reach the egg with the tail tip on the dock. The membrane opens only while the tip waits on its receptor.",
     "lesson": "Practice chamber",
     "width": 5,
     "height": 5,
@@ -3083,13 +3149,6 @@ export const practiceBoards: readonly ContentPuzzle[] = [
           "x": 4,
           "y": 4
         }
-      },
-      {
-        "marker": "B",
-        "cell": {
-          "x": 0,
-          "y": 4
-        }
       }
     ],
     "membranes": [
@@ -3102,17 +3161,6 @@ export const practiceBoards: readonly ContentPuzzle[] = [
         "b": {
           "x": 3,
           "y": 1
-        }
-      },
-      {
-        "marker": "B",
-        "a": {
-          "x": 3,
-          "y": 4
-        },
-        "b": {
-          "x": 4,
-          "y": 4
         }
       }
     ],
@@ -3129,8 +3177,8 @@ export const practiceBoards: readonly ContentPuzzle[] = [
     },
     "difficulty": "medium",
     "tags": [
-      "2 membranes",
-      "tight corners"
+      "one membrane",
+      "single receptor"
     ],
     "rulesVersion": 1
   },
@@ -3216,15 +3264,15 @@ export const practiceBoards: readonly ContentPuzzle[] = [
     },
     "difficulty": "easy",
     "tags": [
-      "1 membrane",
-      "tight corners"
+      "one membrane",
+      "single receptor"
     ],
     "rulesVersion": 1
   },
   {
     "id": "practice-3",
     "title": "Practice: Two Steps",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
+    "objective": "Reach the egg with the tail tip on the dock. The membrane opens only while the tip waits on its receptor.",
     "lesson": "Practice chamber",
     "width": 5,
     "height": 5,
@@ -3271,13 +3319,6 @@ export const practiceBoards: readonly ContentPuzzle[] = [
           "x": 1,
           "y": 2
         }
-      },
-      {
-        "marker": "B",
-        "cell": {
-          "x": 0,
-          "y": 0
-        }
       }
     ],
     "membranes": [
@@ -3290,17 +3331,6 @@ export const practiceBoards: readonly ContentPuzzle[] = [
         "b": {
           "x": 1,
           "y": 0
-        }
-      },
-      {
-        "marker": "B",
-        "a": {
-          "x": 3,
-          "y": 0
-        },
-        "b": {
-          "x": 3,
-          "y": 1
         }
       }
     ],
@@ -3317,14 +3347,15 @@ export const practiceBoards: readonly ContentPuzzle[] = [
     },
     "difficulty": "easy",
     "tags": [
-      "2 membranes"
+      "one membrane",
+      "single receptor"
     ],
     "rulesVersion": 1
   },
   {
     "id": "practice-4",
     "title": "Practice: Long Tail",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
+    "objective": "Reach the egg with the tail tip on the dock. The membrane opens only while the tip waits on its receptor.",
     "lesson": "Practice chamber",
     "width": 5,
     "height": 5,
@@ -3366,13 +3397,6 @@ export const practiceBoards: readonly ContentPuzzle[] = [
     ],
     "receptors": [
       {
-        "marker": "A",
-        "cell": {
-          "x": 2,
-          "y": 2
-        }
-      },
-      {
         "marker": "B",
         "cell": {
           "x": 4,
@@ -3381,17 +3405,6 @@ export const practiceBoards: readonly ContentPuzzle[] = [
       }
     ],
     "membranes": [
-      {
-        "marker": "A",
-        "a": {
-          "x": 1,
-          "y": 0
-        },
-        "b": {
-          "x": 0,
-          "y": 0
-        }
-      },
       {
         "marker": "B",
         "a": {
@@ -3417,362 +3430,8 @@ export const practiceBoards: readonly ContentPuzzle[] = [
     },
     "difficulty": "easy",
     "tags": [
-      "2 membranes"
-    ],
-    "rulesVersion": 1
-  },
-  {
-    "id": "practice-5",
-    "title": "Practice: Corner Key",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
-    "lesson": "Practice chamber",
-    "width": 6,
-    "height": 5,
-    "walls": [
-      {
-        "x": 3,
-        "y": 1
-      },
-      {
-        "x": 2,
-        "y": 1
-      },
-      {
-        "x": 2,
-        "y": 3
-      },
-      {
-        "x": 2,
-        "y": 4
-      },
-      {
-        "x": 3,
-        "y": 0
-      }
-    ],
-    "body": [
-      {
-        "x": 4,
-        "y": 4
-      },
-      {
-        "x": 3,
-        "y": 4
-      },
-      {
-        "x": 3,
-        "y": 3
-      },
-      {
-        "x": 4,
-        "y": 3
-      }
-    ],
-    "receptors": [
-      {
-        "marker": "A",
-        "cell": {
-          "x": 4,
-          "y": 0
-        }
-      },
-      {
-        "marker": "B",
-        "cell": {
-          "x": 3,
-          "y": 2
-        }
-      }
-    ],
-    "membranes": [
-      {
-        "marker": "A",
-        "a": {
-          "x": 3,
-          "y": 2
-        },
-        "b": {
-          "x": 2,
-          "y": 2
-        }
-      },
-      {
-        "marker": "B",
-        "a": {
-          "x": 1,
-          "y": 3
-        },
-        "b": {
-          "x": 1,
-          "y": 4
-        }
-      }
-    ],
-    "goal": {
-      "kind": "fusion",
-      "egg": {
-        "x": 0,
-        "y": 1
-      },
-      "dock": {
-        "x": 0,
-        "y": 4
-      }
-    },
-    "difficulty": "hard",
-    "tags": [
-      "2 membranes",
-      "long route",
-      "tight corners"
-    ],
-    "rulesVersion": 1
-  },
-  {
-    "id": "practice-6",
-    "title": "Practice: Final Dock",
-    "objective": "Two membranes. The tip can hold only one receptor at a time, so order the crossings, then dock.",
-    "lesson": "Practice chamber",
-    "width": 5,
-    "height": 6,
-    "walls": [
-      {
-        "x": 2,
-        "y": 5
-      },
-      {
-        "x": 0,
-        "y": 2
-      },
-      {
-        "x": 2,
-        "y": 3
-      },
-      {
-        "x": 3,
-        "y": 4
-      }
-    ],
-    "body": [
-      {
-        "x": 1,
-        "y": 0
-      },
-      {
-        "x": 0,
-        "y": 0
-      },
-      {
-        "x": 0,
-        "y": 1
-      },
-      {
-        "x": 1,
-        "y": 1
-      }
-    ],
-    "receptors": [
-      {
-        "marker": "A",
-        "cell": {
-          "x": 1,
-          "y": 3
-        }
-      },
-      {
-        "marker": "B",
-        "cell": {
-          "x": 3,
-          "y": 3
-        }
-      }
-    ],
-    "membranes": [
-      {
-        "marker": "A",
-        "a": {
-          "x": 0,
-          "y": 5
-        },
-        "b": {
-          "x": 1,
-          "y": 5
-        }
-      },
-      {
-        "marker": "B",
-        "a": {
-          "x": 1,
-          "y": 2
-        },
-        "b": {
-          "x": 1,
-          "y": 3
-        }
-      }
-    ],
-    "goal": {
-      "kind": "fusion",
-      "egg": {
-        "x": 2,
-        "y": 4
-      },
-      "dock": {
-        "x": 0,
-        "y": 5
-      }
-    },
-    "difficulty": "hard",
-    "tags": [
-      "2 membranes",
-      "long route"
-    ],
-    "rulesVersion": 1
-  },
-  {
-    "id": "practice-7",
-    "title": "The Long Thread",
-    "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
-    "lesson": "Deep chamber",
-    "width": 8,
-    "height": 7,
-    "walls": [
-      {
-        "x": 2,
-        "y": 1
-      },
-      {
-        "x": 3,
-        "y": 1
-      },
-      {
-        "x": 6,
-        "y": 5
-      },
-      {
-        "x": 5,
-        "y": 5
-      },
-      {
-        "x": 3,
-        "y": 3
-      },
-      {
-        "x": 3,
-        "y": 5
-      },
-      {
-        "x": 4,
-        "y": 4
-      },
-      {
-        "x": 4,
-        "y": 2
-      },
-      {
-        "x": 6,
-        "y": 3
-      },
-      {
-        "x": 4,
-        "y": 1
-      },
-      {
-        "x": 4,
-        "y": 5
-      }
-    ],
-    "body": [
-      {
-        "x": 1,
-        "y": 5
-      },
-      {
-        "x": 1,
-        "y": 6
-      },
-      {
-        "x": 0,
-        "y": 6
-      },
-      {
-        "x": 0,
-        "y": 5
-      }
-    ],
-    "receptors": [
-      {
-        "marker": "A",
-        "cell": {
-          "x": 0,
-          "y": 1
-        }
-      },
-      {
-        "marker": "B",
-        "cell": {
-          "x": 7,
-          "y": 4
-        }
-      },
-      {
-        "marker": "C",
-        "cell": {
-          "x": 3,
-          "y": 6
-        }
-      }
-    ],
-    "membranes": [
-      {
-        "marker": "A",
-        "a": {
-          "x": 2,
-          "y": 0
-        },
-        "b": {
-          "x": 3,
-          "y": 0
-        }
-      },
-      {
-        "marker": "B",
-        "a": {
-          "x": 6,
-          "y": 6
-        },
-        "b": {
-          "x": 5,
-          "y": 6
-        }
-      },
-      {
-        "marker": "C",
-        "a": {
-          "x": 2,
-          "y": 4
-        },
-        "b": {
-          "x": 3,
-          "y": 4
-        }
-      }
-    ],
-    "goal": {
-      "kind": "fusion",
-      "egg": {
-        "x": 3,
-        "y": 4
-      },
-      "dock": {
-        "x": 2,
-        "y": 6
-      }
-    },
-    "difficulty": "hard",
-    "tags": [
-      "deep",
-      "three membranes",
-      "long route"
+      "one membrane",
+      "single receptor"
     ],
     "rulesVersion": 1
   }

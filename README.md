@@ -128,7 +128,7 @@ through a public endpoint.
 | `POST /api/progress` | Saves a legal move prefix with a revision; `409` returns the saved route |
 | `POST /api/complete` | Replays the whole submitted route, verifies fusion, records first completion / best / streak / histogram |
 | `GET /api/community?date=` | Anonymous route-length buckets and unique finisher count |
-| `GET /api/practice` | The six practice chambers |
+| `GET /api/practice` | The four single-gate practice chambers |
 | `POST /api/privacy/delete` | Deletes the signed-in player's progress, streak, index and histogram contribution |
 
 The client sends only `{ date, moves, revision }`. It never sends a score, user

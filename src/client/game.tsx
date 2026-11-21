@@ -509,6 +509,8 @@ const Daily = ({
         initialMoves={initialMoves}
         suppressSolved={completedFromServer}
         locked={completedFromServer || resultVisible}
+        allowHint={false}
+        showOptimal={false}
         onMovesChange={setLiveMoves}
         onHintsUsed={setHintsUsed}
         onSolved={handleSolved}
@@ -646,9 +648,9 @@ const Practice = ({
         </div>
         <h1>Practice chambers</h1>
         <p className="objective">
-          Seven extra chambers. They keep the rules fixed and never affect the
-          daily calendar. The last one is a deep chamber: three membranes and a
-          twenty-seven-move shortest route.
+          Four extra chambers. Each one isolates a single membrane, so you can
+          practise the tip timing without a long route. They never affect the
+          daily calendar.
         </p>
       </section>
 

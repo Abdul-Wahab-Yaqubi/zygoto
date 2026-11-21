@@ -56,10 +56,30 @@ const connectedWithoutGates = (puzzle: ContentPuzzle): boolean => {
 const allBoards: readonly ContentPuzzle[] = [...dailyBoards, ...practiceBoards];
 
 describe('published manifest', () => {
-  it('ships 30 daily chambers and 7 practice chambers', () => {
+  it('ships 30 daily chambers and 4 practice chambers', () => {
     assert.equal(dailyBoards.length, 30);
-    assert.equal(practiceBoards.length, 7);
+    assert.equal(practiceBoards.length, 4);
     assert.equal(CONTENT_HASH.length, 16);
+  });
+
+  it('serves the deep three-gate chamber for the current featured day', () => {
+    const board = dailyBoards[1];
+    assert.ok(board);
+    assert.equal(board.width, 8);
+    assert.equal(board.height, 7);
+    assert.equal(board.receptors.length, 3);
+    assert.equal(new Set(board.receptors.map((receptor) => receptor.marker)).size, 3);
+    assert.ok(solve(board).moves.length >= 27);
+    assert.equal(connectedWithoutGates(board), false);
+  });
+
+  it('keeps practice as short single-gate warm-ups', () => {
+    for (const board of practiceBoards) {
+      assert.equal(board.membranes.length, 1);
+      assert.equal(board.receptors.length, 1);
+      assert.ok(solve(board).moves.length <= 13);
+      assert.equal(connectedWithoutGates(board), false);
+    }
   });
 
   it('assigns dates without gaps or duplicates', () => {

@@ -460,6 +460,10 @@ const Daily = ({
             How to play
           </button>
           <span className="lesson-tools-sep">·</span>
+          <button className="link-button" onClick={onPractice}>
+            Practice chambers
+          </button>
+          <span className="lesson-tools-sep">·</span>
           <span className="save-indicator" aria-live="polite">
             {saveState === 'saving'
               ? 'Saving…'
@@ -642,8 +646,9 @@ const Practice = ({
         </div>
         <h1>Practice chambers</h1>
         <p className="objective">
-          Six extra chambers. They keep the rules fixed and never affect the
-          daily calendar.
+          Seven extra chambers. They keep the rules fixed and never affect the
+          daily calendar. The last one is a deep chamber: three membranes and a
+          twenty-seven-move shortest route.
         </p>
       </section>
 

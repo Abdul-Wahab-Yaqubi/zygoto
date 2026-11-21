@@ -176,3 +176,38 @@ playtest and makes the result a moment instead of a panel at the bottom.
 Still not verified in this environment: the live Reddit webview, a signed-in
 completion, real Reddit comment delivery and deployment. The local harness
 route suite plus a browser pass cover the rendering and keyboard paths.
+
+## 2026-11-21c — visual pass against the reference art
+
+Screenshots were captured from the running harness through the browser's
+DevTools protocol at exactly 390×780 (DPR 2) and 1280×900 (DPR 1), with
+`prefers-reduced-motion` emulated as `no-preference` for the primary shots.
+
+- The egg is a 58-unit circle (white/pearl with a pink edge, blush, freckles
+  and round eyes), not the old ovoid.
+- The four body cells form one tapered band (26 → 18 → 12 → 8 units) with joint
+  circles blended into it, ending in a 11-unit glowing bead. Head 36 × 32,
+  segments 18 and 12, tip 11: the width decreases monotonically.
+- Receptors use colour plus shape only: red circle, blue diamond, purple
+  triangle. `.receptor-label` / `.membrane-label` are absent from the DOM.
+- The winning move now animates the head from the **previous cell** into the
+  egg (the winning state already has the head on the egg, so the old animation
+  had zero distance). The head fades over 720 ms, then the purple/blue zygote
+  pops at 720 ms; the result sheet opens at 1.65 s.
+- Result pills are purple, including **See details**. “Best” is the shortest
+  route, so a 31-move run shows Best 27 and a visibly longer You bar with the
+  optimal tick at 27.
+- The prototype's blanket reduced-motion rule is overridden for the fusion and
+  streak beats with short fade/scale versions, so the result sequence still
+  reads when the OS asks for reduced motion. All other decorative motion stays
+  disabled.
+- Audits from the capture run: no monospace text, no overflow at either size,
+  no receptor letters, no “verified and saved”/finisher copy, 7 header streak
+  cells, and the result sheet fits at 358 × 386 on the phone.
+
+The final shots are in `screenshots/` (phone header/board, fusion, zygote,
+result, details; desktop equivalents).
+
+Still not verified: live Reddit rendering, signed-in completion, and
+publication. The reference comparison is a visual judgment; the exact colours
+and facial proportions remain an art choice.

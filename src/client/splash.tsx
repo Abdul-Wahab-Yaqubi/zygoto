@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { requestExpandedMode } from '@devvit/web/client';
 import { createRoot } from 'react-dom/client';
 import type { InitResponse } from '../shared/api';
-import { formatDateLabel } from '../shared/daily';
 import { fetchInit } from './lib/requests';
 
 type SplashState =
@@ -30,10 +29,8 @@ export const Splash = () => {
 
   const init = state.kind === 'ready' ? state.init : null;
   const meta =
-    init && init.date && init.dayNumber
-      ? `DAY ${init.dayNumber} · ${formatDateLabel(init.date).toUpperCase()}${
-          init.puzzle ? ` · ${init.puzzle.title.toUpperCase()}` : ''
-        }`
+    init && init.dayNumber
+      ? `DAY ${init.dayNumber}`
       : 'NO TIMER · UNDO ANYTIME';
 
   const ctaLabel =

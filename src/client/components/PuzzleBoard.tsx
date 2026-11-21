@@ -27,12 +27,34 @@ type PuzzleBoardProps = {
   facing: Direction;
   onPick: (cell: Cell) => void;
   fusing?: boolean;
+  fusionFrom?: Cell | null;
 };
 
 const centerOf = (cell: Cell) => ({
   x: cell.x * CELL + CELL / 2,
   y: cell.y * CELL + CELL / 2,
 });
+
+/**
+ * A trapezoid between two body cells. The width shrinks from the head to the
+ * tail, so the four cells read as one plush sperm instead of four beads.
+ */
+const bandPoints = (a: Cell, b: Cell, widthA: number, widthB: number): string => {
+  const pa = centerOf(a);
+  const pb = centerOf(b);
+  const dx = pb.x - pa.x;
+  const dy = pb.y - pa.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const nx = -dy / length;
+  const ny = dx / length;
+  const points = [
+    { x: pa.x + nx * (widthA / 2), y: pa.y + ny * (widthA / 2) },
+    { x: pb.x + nx * (widthB / 2), y: pb.y + ny * (widthB / 2) },
+    { x: pb.x - nx * (widthB / 2), y: pb.y - ny * (widthB / 2) },
+    { x: pa.x - nx * (widthA / 2), y: pa.y - ny * (widthA / 2) },
+  ];
+  return points.map((point) => `${point.x},${point.y}`).join(' ');
+};
 
 const FACING_VECTOR: Record<Direction, { x: number; y: number }> = {
   up: { x: 0, y: -1 },
@@ -90,6 +112,7 @@ export const PuzzleBoard = ({
   facing,
   onPick,
   fusing = false,
+  fusionFrom = null,
 }: PuzzleBoardProps) => {
   const head = body[0];
   const tip = tipOf(body);
@@ -107,12 +130,11 @@ export const PuzzleBoard = ({
     ]);
   }
 
-  const path = body
-    .map((segment) => {
-      const point = centerOf(segment);
-      return `${point.x},${point.y}`;
-    })
-    .join(' ');
+  const bodyLinks = [
+    { a: body[0], b: body[1], wa: 26, wb: 18 },
+    { a: body[1], b: body[2], wa: 18, wb: 12 },
+    { a: body[2], b: body[3], wa: 12, wb: 8 },
+  ];
 
   const gateState =
     puzzle.receptors.length === 0
@@ -161,6 +183,7 @@ export const PuzzleBoard = ({
   const yAxis = Array.from({ length: puzzle.height }, (_, index) => index);
 
   const headPoint = centerOf(head);
+  const fusionStart = fusionFrom ? centerOf(fusionFrom) : headPoint;
   const eggPoint =
     puzzle.goal.kind === 'fusion' ? centerOf(puzzle.goal.egg) : null;
   const facingVector = FACING_VECTOR[facing];
@@ -169,8 +192,8 @@ export const PuzzleBoard = ({
   const tipPoint = centerOf(tip);
   const fusionStyle = eggPoint
     ? ({
-        '--fx': `${eggPoint.x - headPoint.x}px`,
-        '--fy': `${eggPoint.y - headPoint.y}px`,
+        '--fx': `${eggPoint.x - fusionStart.x}px`,
+        '--fy': `${eggPoint.y - fusionStart.y}px`,
       } as CSSProperties)
     : undefined;
 
@@ -361,10 +384,18 @@ export const PuzzleBoard = ({
         />
       )}
 
-      <polyline className="body-line" points={path} />
+      <g className="body-band-group">
+        {bodyLinks.map((link, index) => (
+          <polygon
+            key={`band-${index}`}
+            className="body-band"
+            points={bandPoints(link.a, link.b, link.wa, link.wb)}
+          />
+        ))}
+      </g>
 
-      <BodySegment x={centerOf(body[1]).x} y={centerOf(body[1]).y} size={12.5} />
-      <BodySegment x={centerOf(body[2]).x} y={centerOf(body[2]).y} size={9.5} />
+      <BodySegment x={centerOf(body[1]).x} y={centerOf(body[1]).y} size={9} />
+      <BodySegment x={centerOf(body[2]).x} y={centerOf(body[2]).y} size={6} />
 
       <TailTip x={tipPoint.x} y={tipPoint.y} ready={open.length > 0} />
 
@@ -381,7 +412,7 @@ export const PuzzleBoard = ({
 
       {fusing && eggPoint ? (
         <g className="fusion">
-          <g transform={`translate(${headPoint.x} ${headPoint.y})`}>
+          <g transform={`translate(${fusionStart.x} ${fusionStart.y})`}>
             <g className="fusion-head" style={fusionStyle}>
               <SpermHead x={0} y={0} look={{ x: 0, y: 1.5 }} />
             </g>

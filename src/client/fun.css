@@ -221,8 +221,12 @@ h3,
 
 .sperm-head-shell {
   fill: url(#zf-head);
-  stroke: #e9b8c6;
-  stroke-width: 2;
+  stroke: #e3a2b8;
+  stroke-width: 2.2;
+}
+
+.sperm-head {
+  filter: drop-shadow(0 2px 1.5px #d98aa344);
 }
 
 .sperm-head-shine {
@@ -256,15 +260,25 @@ h3,
   opacity: 0.8;
 }
 
+.body-band {
+  fill: url(#zf-head);
+  stroke: #e3a2b8;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.body-band-group {
+  filter: drop-shadow(0 1.5px 1px #d98aa344);
+}
+
 .body-segment {
   fill: url(#zf-head);
-  stroke: #eec9d4;
-  stroke-width: 1.6;
+  stroke: #e3a2b8;
+  stroke-width: 1.8;
 }
 
 .body-segment-shine {
-  fill: #ffffff;
-  opacity: 0.85;
+  display: none;
 }
 
 .segment-eye {
@@ -275,6 +289,7 @@ h3,
   fill: url(#zf-tip);
   stroke: #e8a900;
   stroke-width: 1.6;
+  filter: drop-shadow(0 0 2px #ffe27a);
 }
 
 .tail-tip-core {
@@ -287,7 +302,8 @@ h3,
 
 .tip-glow {
   fill: #ffd85e;
-  opacity: 0.42;
+  opacity: 0.58;
+  filter: drop-shadow(0 0 5px #ffcf5c);
 }
 
 .tip-signal {
@@ -298,8 +314,12 @@ h3,
 
 .egg-shell {
   fill: url(#zf-egg);
-  stroke: #eccdd9;
-  stroke-width: 2;
+  stroke: #e3aec2;
+  stroke-width: 2.2;
+}
+
+.egg {
+  filter: drop-shadow(0 2px 2px #d98aa340);
 }
 
 .egg-freckles {
@@ -316,8 +336,8 @@ h3,
 }
 
 .egg-blush {
-  fill: #ff9db4;
-  opacity: 0.58;
+  fill: #ff8fa8;
+  opacity: 0.72;
 }
 
 .egg-eye-line {
@@ -373,7 +393,7 @@ h3,
 }
 
 .fusion-head {
-  animation: fuse-head 900ms cubic-bezier(0.5, 0, 0.35, 1) forwards;
+  animation: fuse-head 720ms cubic-bezier(0.5, 0, 0.35, 1) forwards;
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -397,7 +417,7 @@ h3,
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  animation: zygote-pop 820ms 620ms cubic-bezier(0.18, 1.6, 0.35, 1) forwards;
+  animation: zygote-pop 720ms 720ms cubic-bezier(0.18, 1.6, 0.35, 1) forwards;
 }
 
 @keyframes zygote-pop {
@@ -465,8 +485,8 @@ h3,
 }
 
 .result-kicker {
-  margin: 2px 0 12px;
-  padding: 0 38px;
+  margin: 30px 0 12px;
+  padding: 0 10px;
   text-wrap: balance;
   font-size: clamp(28px, 8vw, 42px);
   font-weight: 700;
@@ -773,6 +793,63 @@ h3,
 .countdown,
 .share-text {
   text-transform: none;
+}
+
+/*
+ * The prototype's blanket reduced-motion rule also removed the fusion and
+ * streak beats, which carry the result. Keep those two, but swap the travel
+ * for a short fade/scale so the sequence still reads without large motion.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .fusion-head {
+    animation: fuse-fade 0.72s ease-in forwards !important;
+  }
+  .fusion-zygote {
+    animation: zygote-fade 0.5s 0.72s ease-out forwards !important;
+  }
+  .egg-fusing .egg-bob {
+    animation: egg-squish 0.9s ease-in-out both !important;
+  }
+  .week-cell .zygote-mark.is-forming {
+    animation: week-fade 0.5s ease-out both !important;
+  }
+}
+
+@keyframes fuse-fade {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0.8;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes zygote-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes week-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (max-width: 620px) {

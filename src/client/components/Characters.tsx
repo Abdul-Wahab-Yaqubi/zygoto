@@ -17,18 +17,18 @@ export const SpermHead = ({
   <g transform={`translate(${x} ${y})`} className="sperm-head">
     <ellipse
       className="sperm-head-shell"
-      rx={17.5}
-      ry={15.5}
+      rx={18}
+      ry={16}
       strokeWidth={2.2}
     />
-    <ellipse className="sperm-head-shine" cx={-6} cy={-7} rx={7.4} ry={4.4} />
-    <ellipse cx={-5.6} cy={-2.4} rx={3.4} ry={4.3} className="sperm-eye" />
-    <ellipse cx={5.6} cy={-2.4} rx={3.4} ry={4.3} className="sperm-eye" />
-    <circle cx={-6.6 + look.x * 0.5} cy={-3.6 + look.y * 0.5} r={1.25} className="sperm-glint" />
-    <circle cx={4.6 + look.x * 0.5} cy={-3.6 + look.y * 0.5} r={1.25} className="sperm-glint" />
-    <circle cx={-11.6} cy={4.6} r={3.4} className="sperm-blush" />
-    <circle cx={11.6} cy={4.6} r={3.4} className="sperm-blush" />
-    <path d="M -4 6.6 Q 0 10 4 6.6" className="sperm-smile" />
+    <ellipse className="sperm-head-shine" cx={-6} cy={-7} rx={7.6} ry={4.4} />
+    <ellipse cx={-6.2} cy={-2.4} rx={3.7} ry={4.6} className="sperm-eye" />
+    <ellipse cx={6.2} cy={-2.4} rx={3.7} ry={4.6} className="sperm-eye" />
+    <circle cx={-7.3 + look.x * 0.5} cy={-3.7 + look.y * 0.5} r={1.35} className="sperm-glint" />
+    <circle cx={5.1 + look.x * 0.5} cy={-3.7 + look.y * 0.5} r={1.35} className="sperm-glint" />
+    <circle cx={-12.8} cy={5} r={3.7} className="sperm-blush" />
+    <circle cx={12.8} cy={5} r={3.7} className="sperm-blush" />
+    <path d="M -4.2 7 Q 0 10.6 4.2 7" className="sperm-smile" />
   </g>
 );
 
@@ -60,14 +60,14 @@ export const TailTip = ({ x, y, ready }: { x: number; y: number; ready: boolean 
     transform={`translate(${x} ${y})`}
     className={ready ? 'tail-tip is-ready' : 'tail-tip'}
   >
-    {ready ? <circle r={19} className="tip-glow" /> : null}
-    <circle r={ready ? 9 : 7.5} className="tail-tip-shell" />
-    <circle r={3} className="tail-tip-core" />
+    <circle r={ready ? 23 : 14} className="tip-glow" />
+    <circle r={5.5} className="tail-tip-shell" />
+    <circle r={2.4} className="tail-tip-core" />
     {ready ? (
       <g className="tip-sparkles">
-        <circle cx={13} cy={-11} r={1.8} />
-        <circle cx={-13} cy={-8} r={1.3} />
-        <circle cx={10} cy={12} r={1.2} />
+        <circle cx={12} cy={-10} r={1.8} />
+        <circle cx={-12} cy={-7} r={1.3} />
+        <circle cx={9} cy={11} r={1.2} />
       </g>
     ) : null}
   </g>
@@ -98,37 +98,37 @@ export const EggFace = ({
           <circle cx={-35} cy={7} r={1.9} />
         </g>
       ) : null}
-      <circle className="egg-shell" r={26} />
-      <ellipse className="egg-shine" cx={-8} cy={-12} rx={8.5} ry={5} />
+      <circle className="egg-shell" r={29} />
+      <ellipse className="egg-shine" cx={-9} cy={-13} rx={9.4} ry={5.6} />
       <g className="egg-freckles">
-        <circle cx={-16} cy={-14} r={1.5} />
-        <circle cx={17} cy={-9} r={1.3} />
-        <circle cx={11} cy={18} r={1.4} />
-        <circle cx={-12} cy={17} r={1.2} />
-        <circle cx={21} cy={5} r={1} />
+        <circle cx={-17} cy={-15} r={1.6} />
+        <circle cx={18} cy={-10} r={1.4} />
+        <circle cx={12} cy={19} r={1.5} />
+        <circle cx={-13} cy={18} r={1.3} />
+        <circle cx={22} cy={5} r={1.1} />
       </g>
-      <circle cx={-14} cy={8} r={5.2} className="egg-blush" />
-      <circle cx={14} cy={8} r={5.2} className="egg-blush" />
+      <circle cx={-15.5} cy={9} r={5.8} className="egg-blush" />
+      <circle cx={15.5} cy={9} r={5.8} className="egg-blush" />
 
       {mood === 'happy' ? (
         <>
-          <path d="M -13 -4 q 5 -6 10 0" className="egg-eye-line" />
-          <path d="M 3 -4 q 5 -6 10 0" className="egg-eye-line" />
+          <path d="M -14 -4 q 5.5 -6.5 11 0" className="egg-eye-line" />
+          <path d="M 3 -4 q 5.5 -6.5 11 0" className="egg-eye-line" />
         </>
       ) : (
         <>
-          <ellipse cx={-7.5} cy={-3} rx={4.5} ry={5.4} className="egg-eye" />
-          <ellipse cx={7.5} cy={-3} rx={4.5} ry={5.4} className="egg-eye" />
+          <ellipse cx={-8} cy={-3.2} rx={4.9} ry={5.9} className="egg-eye" />
+          <ellipse cx={8} cy={-3.2} rx={4.9} ry={5.9} className="egg-eye" />
           <circle
-            cx={-8.4 + look.x * 0.6}
-            cy={-4.4 + look.y * 0.6}
-            r={1.55}
+            cx={-9 + look.x * 0.6}
+            cy={-4.7 + look.y * 0.6}
+            r={1.7}
             className="egg-glint"
           />
           <circle
-            cx={6.6 + look.x * 0.6}
-            cy={-4.4 + look.y * 0.6}
-            r={1.55}
+            cx={7 + look.x * 0.6}
+            cy={-4.7 + look.y * 0.6}
+            r={1.7}
             className="egg-glint"
           />
         </>
@@ -136,23 +136,23 @@ export const EggFace = ({
 
       {mood === 'blocked' ? (
         <>
-          <path d="M -13 -12 l 7 4" className="egg-brow" />
-          <path d="M 13 -12 l -7 4" className="egg-brow" />
-          <path d="M -5 10 q 2.5 -3 5 0 q 2.5 3 5 0" className="egg-mouth" />
-          <path d="M 19 -14 q 4 6 0 9 q -4 -3 0 -9 z" className="egg-sweat" />
+          <path d="M -14 -13 l 7.5 4.2" className="egg-brow" />
+          <path d="M 14 -13 l -7.5 4.2" className="egg-brow" />
+          <path d="M -5.5 11 q 2.75 -3.2 5.5 0 q 2.75 3.2 5.5 0" className="egg-mouth" />
+          <path d="M 20 -15 q 4.2 6.4 0 9.6 q -4.2 -3.2 0 -9.6 z" className="egg-sweat" />
         </>
       ) : null}
       {mood === 'waiting' ? (
-        <ellipse cx={0} cy={10.5} rx={3.6} ry={4.6} className="egg-mouth-open" />
+        <ellipse cx={0} cy={11} rx={3.9} ry={5} className="egg-mouth-open" />
       ) : null}
       {mood === 'idle' ? (
-        <path d="M -4 8 q 4 4 8 0" className="egg-mouth" />
+        <path d="M -4.5 8.5 q 4.5 4.4 9 0" className="egg-mouth" />
       ) : null}
       {mood === 'happy' ? (
         <>
-          <path d="M -7 7 q 7 9 14 0" className="egg-mouth" />
+          <path d="M -7.5 7.5 q 7.5 9.5 15 0" className="egg-mouth" />
           <path
-            d="M 25 -19 q 6 -2 6 4 q 0 5 -6 4 q -5 -4 0 -8 z"
+            d="M 27 -20 q 6.4 -2 6.4 4.2 q 0 5.2 -6.4 4.2 q -5.2 -4.2 0 -8.4 z"
             className="egg-heart"
           />
         </>

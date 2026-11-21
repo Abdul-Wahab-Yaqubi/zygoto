@@ -155,6 +155,7 @@ export const Chamber = ({
   const [hintsUsed, setHintsUsed] = useState(0);
   const [blockedPulse, setBlockedPulse] = useState(0);
   const [fusing, setFusing] = useState(false);
+  const [fusionFrom, setFusionFrom] = useState<Cell | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const swipedAt = useRef(0);
@@ -210,6 +211,7 @@ export const Chamber = ({
 
     if (outcome.kind === 'won') {
       setFusing(true);
+      setFusionFrom(headOf(body));
       setFeedback({
         tone: 'good',
         text:
@@ -320,6 +322,7 @@ export const Chamber = ({
     const moves = session.moves.slice(0, -1);
     setHintDirection(null);
     setFusing(false);
+    setFusionFrom(null);
     commit({ bodies, moves, won: false });
     setFeedback({ tone: 'info', text: 'One move undone.' });
   };
@@ -328,6 +331,7 @@ export const Chamber = ({
     setHintDirection(null);
     setHintsUsed(0);
     setFusing(false);
+    setFusionFrom(null);
     commit({ bodies: [puzzle.body], moves: [], won: false });
     setFeedback({ tone: 'info', text: 'Restarted. No penalty.' });
   };
@@ -374,6 +378,7 @@ export const Chamber = ({
             facing={facingOf(body)}
             onPick={pickCell}
             fusing={fusing}
+            fusionFrom={fusionFrom}
           />
           {overlay}
         </div>

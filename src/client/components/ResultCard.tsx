@@ -164,7 +164,9 @@ export const ResultCard = ({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const countdown = useCountdown(resetAt);
 
-  const best = community?.yourBest ?? length;
+  // "Best" is the shortest route for the chamber, so a longer personal run
+  // visibly overruns it instead of matching its own best.
+  const best = optimal;
   const failureCopy = failure ? completeFailureCopy(failure) : null;
   const shareText = `Zygot Former · ${
     dayNumber ? `Day ${dayNumber}` : 'daily'
@@ -255,11 +257,11 @@ export const ResultCard = ({
       ) : null}
 
       <div className="result-primary-actions">
-        <button className="pill pill-pink" onClick={onPractice}>
+        <button className="pill pill-grape" onClick={onPractice}>
           <PracticeIcon /> Practice chamber
         </button>
         <button
-          className={`pill pill-pink see-details${detailsOpen ? ' is-open' : ''}`}
+          className={`pill pill-grape see-details${detailsOpen ? ' is-open' : ''}`}
           onClick={() => setDetailsOpen((open) => !open)}
           aria-expanded={detailsOpen}
         >

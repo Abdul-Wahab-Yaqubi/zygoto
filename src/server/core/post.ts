@@ -61,13 +61,13 @@ const announceContentUpdate = async (
         board.membranes.length
       } membranes, ${board.difficulty}).`,
       '',
-      '- The header shows **DAY n** and a week of streak cells that fill with a zygote when you finish.',
-      '- Membranes are identified by colour — red, blue and purple — with no letter tags.',
-      '- The egg is a round white ball, the sperm head is smaller, every body cell is smaller than the last, and the tail tip glows.',
-      '- Fusion plays as a short animation before the result sheet opens; the sheet has a close button and can be reopened with **See result**.',
-      '- Arrow keys and **WASD** now work without clicking the board first, alongside swipe and the on-screen pad.',
+      '- Receptors and membranes are identified by colour only: red, blue and purple.',
+      '- The tail tip glows in the colour of its active receptor, and open membranes animate apart.',
+      '- A refused wall move flashes the wall and sends a short orbit of particles around the sperm’s head.',
+      '- The matching receptor pulses and the tail tip changes to its colour when a membrane blocks the head.',
+      '- Arrow keys, **WASD**, swipe, tap and the Font Awesome direction pad all move the head.',
       '',
-      'Routes and results saved against the earlier version of this day were cleared, so nobody carries a stale finish. Undo and restart stay free.',
+      'The rules and daily route records are unchanged. Undo stays free.',
     ].join('\n');
     await reddit.submitComment({
       id: postId as `t3_${string}`,
@@ -178,7 +178,11 @@ export const ensureDailyPost = async (
     const label = formatDateLabel(date);
     const post = await reddit.submitCustomPost({
       subredditName: context.subredditName,
-      title: `Zygot Former — Day ${number ?? '?'} — ${board.title}`,
+      title: `Doesn't this game look familiar - Day ${number ?? '?'}`,
+      styles: {
+        backgroundColor: '#fff6eaff',
+        backgroundColorDark: '#17121fff',
+      },
       postData: {
         date,
         puzzleId: board.id,

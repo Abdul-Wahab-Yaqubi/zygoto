@@ -2,6 +2,8 @@ import { redis } from '@devvit/web/server';
 import type {
   CommunityBucket,
   CommunitySummary,
+  LeaderboardEntry,
+  LeaderboardResponse,
   ProgressState,
 } from '../../shared/api';
 import { MAX_ROUTE_LENGTH } from '../../shared/api';
@@ -35,6 +37,10 @@ const firstKey = (date: string, userId: string, revision: number) =>
 const playerKey = (userId: string) => `player:${userId}`;
 const communityKey = (date: string, revision: number) =>
   `community:${date}${revSuffix(revision)}`;
+const leaderboardKey = (date: string, revision: number) =>
+  `leaderboard:${date}${revSuffix(revision)}`;
+const leaderboardUsersKey = (date: string, revision: number) =>
+  `leaderboard-users:${date}${revSuffix(revision)}`;
 const indexKey = (userId: string) => `index:${userId}`;
 const wipeKey = (userId: string) => `wipe:${userId}`;
 const rateKey = (date: string, userId: string) => `rl:${date}:${userId}`;
@@ -72,6 +78,8 @@ export const loadProgress = async (
     best: toNumber(hash.best),
     completed: hash.completed === '1',
     startedAt: hash.startedAt ?? null,
+    elapsedMs: toNumber(hash.elapsedMs),
+    flair: hash.flair || null,
   };
 };
 
@@ -126,6 +134,29 @@ export type SaveOutcome =
       kind: 'blocked';
       reason: 'unauthenticated' | 'rate-limited' | 'wipe-guard' | 'not-eligible';
     };
+
+export const startDailyAttempt = async (
+  puzzle: ContentPuzzle,
+  date: string,
+  userId: string
+): Promise<'started' | 'blocked'> => {
+  if (await recentlyWiped(userId)) return 'blocked';
+  if (!(await allowWrite(date, userId))) return 'blocked';
+  const key = progressKey(date, userId, contentRevision(puzzle));
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const tx = await redis.watch(key);
+    const startedAt = new Date().toISOString();
+    await tx.multi();
+    await tx.hSet(key, { startedAt });
+    await tx.expire(key, RETENTION_SECONDS);
+    const committed = await tx.exec();
+    if (committed) {
+      await redis.hSet(indexKey(userId), { [date]: startedAt });
+      return 'started';
+    }
+  }
+  return 'blocked';
+};
 
 export const saveProgress = async (
   puzzle: ContentPuzzle,
@@ -186,7 +217,9 @@ export type CompleteOutcome =
       length: number;
       optimal: number;
       best: number;
+      elapsedMs: number;
       streak: number;
+      flair: string | null;
       community: CommunitySummary;
     }
   | { kind: 'invalid'; reason: string }
@@ -221,11 +254,45 @@ export const readCommunity = async (
   };
 };
 
+export const readLeaderboard = async (
+  date: string,
+  userId: string | null,
+  revision = 1
+): Promise<LeaderboardResponse> => {
+  const key = leaderboardKey(date, revision);
+  const usersKey = leaderboardUsersKey(date, revision);
+  const rows = await redis.zRange(key, 0, 9, { by: 'rank' });
+  if (rows.length === 0) return { type: 'leaderboard', entries: [], yourEntry: null };
+  const stored = await redis.hGetAll(usersKey);
+  const entryFor = (member: string, rank: number): LeaderboardEntry => {
+    const prefix = `${member}:`;
+    const moves = Number(stored[`${prefix}moves`] ?? 0);
+    const elapsedMs = Number(stored[`${prefix}elapsedMs`] ?? 0);
+    return {
+      rank,
+      username: stored[`${prefix}username`] ?? 'Redditor',
+      moves: Number.isFinite(moves) ? moves : 0,
+      elapsedMs: Number.isFinite(elapsedMs) ? elapsedMs : 0,
+      flair: stored[`${prefix}flair`] || null,
+    };
+  };
+  const entries = rows.map((row, index) =>
+    entryFor(row.member, index + 1)
+  );
+  let yourEntry: LeaderboardEntry | null = null;
+  if (userId) {
+    const rank = await redis.zRank(key, userId);
+    if (rank !== undefined) yourEntry = entryFor(userId, rank + 1);
+  }
+  return { type: 'leaderboard', entries, yourEntry };
+};
+
 export const completeDaily = async (
   puzzle: ContentPuzzle,
   date: string,
   userId: string,
-  moves: readonly Direction[]
+  moves: readonly Direction[],
+  username: string
 ): Promise<CompleteOutcome> => {
   if (await recentlyWiped(userId)) {
     return { kind: 'blocked', reason: 'wipe-guard' };
@@ -243,10 +310,12 @@ export const completeDaily = async (
   const guard = firstKey(date, userId, storageRevision);
   const player = playerKey(userId);
   const community = communityKey(date, storageRevision);
+  const leaderboard = leaderboardKey(date, storageRevision);
+  const leaderboardUsers = leaderboardUsersKey(date, storageRevision);
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      const tx = await redis.watch(key, guard, player, community);
+      const tx = await redis.watch(key, guard, player, community, leaderboard, leaderboardUsers);
       const [current, first, playerHash] = await Promise.all([
         loadProgress(date, userId, storageRevision),
         redis.get(guard),
@@ -258,6 +327,20 @@ export const completeDaily = async (
       const lastDate = playerHash.lastDate ?? null;
       const previousStreak = toNumber(playerHash.streak) ?? 0;
       const streak = nextStreak(previousStreak, lastDate, date);
+      const now = Date.now();
+      const startedAt = current.startedAt ? Date.parse(current.startedAt) : now;
+      const elapsedMs = Math.max(0, now - (Number.isFinite(startedAt) ? startedAt : now));
+      const flair = playerHash.weekFlair === '1' || streak >= 7
+        ? '7-day streak'
+        : null;
+      const oldRanking = await redis.hGetAll(leaderboardUsers);
+      const oldRanked = Number(oldRanking[`${userId}:moves`] ?? 0);
+      const oldTime = Number(oldRanking[`${userId}:elapsedMs`] ?? 0);
+      const score = trace.length * 100_000_000 + Math.min(elapsedMs, 99_999_999);
+      const oldScore = oldRanked > 0
+        ? oldRanked * 100_000_000 + Math.min(oldTime, 99_999_999)
+        : Number.POSITIVE_INFINITY;
+      const newRanking = score < oldScore;
 
       await tx.multi();
       await tx.hSet(key, {
@@ -266,6 +349,8 @@ export const completeDaily = async (
         best: String(best),
         completed: '1',
         startedAt: current.startedAt ?? new Date().toISOString(),
+        elapsedMs: String(elapsedMs),
+        ...(flair ? { flair } : {}),
       });
       await tx.expire(key, RETENTION_SECONDS);
       await tx.hSet(indexKey(userId), { [date]: new Date().toISOString() });
@@ -273,6 +358,7 @@ export const completeDaily = async (
         streak: String(streak),
         lastDate: date,
         best: String(best),
+        ...(flair ? { weekFlair: '1' } : {}),
       });
       await tx.expire(player, RETENTION_SECONDS);
 
@@ -286,6 +372,19 @@ export const completeDaily = async (
         await tx.hIncrBy(community, `b:${trace.length}`, 1);
       }
       await tx.expire(community, RETENTION_SECONDS);
+      if (newRanking) {
+        await tx.zAdd(leaderboard, { member: userId, score });
+        await tx.hSet(leaderboardUsers, {
+          [`${userId}:username`]: username,
+          [`${userId}:moves`]: String(trace.length),
+          [`${userId}:elapsedMs`]: String(elapsedMs),
+          [`${userId}:flair`]: flair ?? '',
+        });
+      } else if (flair) {
+        await tx.hSet(leaderboardUsers, { [`${userId}:flair`]: flair });
+      }
+      await tx.expire(leaderboard, RETENTION_SECONDS);
+      await tx.expire(leaderboardUsers, RETENTION_SECONDS);
 
       const result = await tx.exec();
       if (!result) continue;
@@ -295,7 +394,9 @@ export const completeDaily = async (
         length: trace.length,
         optimal,
         best,
+        elapsedMs,
         streak,
+        flair,
         community: await readCommunity(date, userId, storageRevision),
       };
     } catch (error) {
@@ -332,6 +433,13 @@ export const deletePlayerData = async (
         removed += 1;
       }
       await redis.del(progressKey(date, userId, revision));
+        await redis.zRem(leaderboardKey(date, revision), [userId]);
+        await redis.hDel(leaderboardUsersKey(date, revision), [
+          `${userId}:username`,
+          `${userId}:moves`,
+          `${userId}:elapsedMs`,
+          `${userId}:flair`,
+        ]);
     }
   }
 

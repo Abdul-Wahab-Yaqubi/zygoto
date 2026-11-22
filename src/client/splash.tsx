@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { requestExpandedMode } from '@devvit/web/client';
 import { createRoot } from 'react-dom/client';
 import type { InitResponse } from '../shared/api';
+import { ArrowIcon } from './components/Icons';
+import { ZygoteMark } from './components/Characters';
 import { fetchInit } from './lib/requests';
 
 type SplashState =
@@ -28,58 +30,66 @@ export const Splash = () => {
     window.location.hostname === '127.0.0.1';
 
   const init = state.kind === 'ready' ? state.init : null;
-  const meta =
-    init && init.dayNumber
-      ? `DAY ${init.dayNumber}`
-      : 'NO TIMER · UNDO ANYTIME';
-
-  const ctaLabel =
-    init && init.dayNumber ? `Play day ${init.dayNumber}` : 'Play today’s chamber';
+  const completed = init?.progress?.completed === true;
+  const hasSavedRoute = (init?.progress?.moves.length ?? 0) > 0 && !completed;
+  const ctaLabel = completed
+    ? 'See today’s result'
+    : hasSavedRoute
+      ? `Continue day ${init?.dayNumber ?? ''}`.trim()
+      : init?.dayNumber
+        ? `Play day ${init.dayNumber}`
+        : 'Play today’s chamber';
 
   return (
     <main className="splash">
-      <div className="splash-content">
-        <div className="splash-art">
+      <div className="splash-shell">
+        <header className="splash-topbar">
+          <div className="splash-brand">
+            <ZygoteMark className="splash-logo" />
+            <span className="splash-brand-name">Zygot Former</span>
+          </div>
+        </header>
+
+        <section className="splash-hero">
           <img
-            className="splash-hero"
-            src="./art/zygot-hero.jpg"
-            alt="A smiling mint egg and a friendly coral sperm with a four-cell tail."
+            className="splash-hero-image"
+            src="./art/sperm-egg-clay.jpg"
+            alt="A playful clay sperm and egg, the two characters at the heart of the puzzle."
           />
-        </div>
-        <div className="splash-copy">
-          <p className="eyebrow">A DAILY LOGIC PUZZLE</p>
-          <h1>
-            Guide the head.
-            <br />
-            <em>Leave the key behind.</em>
-          </h1>
-          <p>
-            Your tail tip is a key that arrives three moves late. Open the
-            membranes ahead, then dock head and tip at the egg.
-          </p>
+          <div className="splash-hero-wash" aria-hidden="true" />
+          <div className="splash-copy">
+            <h1>
+              <span>You did it once</span>
+              <br />
+              <em>Can you do it again?</em>
+            </h1>
+            <p className="splash-description">
+              Guide the sperm to the egg, and form a zygote.
+            </p>
 
-          {isLocal ? (
-            <a className="primary" href="./game.html">
-              {ctaLabel} <span aria-hidden="true">→</span>
-            </a>
-          ) : (
-            <button
-              className="primary"
-              onClick={(event) =>
-                void requestExpandedMode(event.nativeEvent, 'game')
-              }
-            >
-              {ctaLabel} <span aria-hidden="true">→</span>
-            </button>
-          )}
+            {isLocal ? (
+              <a className="primary splash-play" href="./game.html">
+                {ctaLabel} <ArrowIcon />
+              </a>
+            ) : (
+              <button
+                className="primary splash-play"
+                onClick={(event) =>
+                  void requestExpandedMode(event.nativeEvent, 'game')
+                }
+              >
+                {ctaLabel} <ArrowIcon />
+              </button>
+            )}
 
-          <span className="caption">{meta}</span>
-          {init && init.streak > 0 ? (
-            <span className="caption splash-streak">
-              {init.streak}-day streak
-            </span>
-          ) : null}
-        </div>
+            <div className="splash-under-cta">
+              <span>No biology knowledge needed</span>
+              {init && init.streak > 0 ? (
+                <span className="splash-streak">✦ {init.streak}-day streak</span>
+              ) : null}
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { navigateTo, showLoginPrompt, showShareSheet, showToast } from '@devvit/web/client';
-import type { CommunitySummary } from '../../shared/api';
+import type { CommunitySummary, LeaderboardEntry } from '../../shared/api';
+import { fetchLeaderboard } from '../lib/requests';
 import { countdownLabel } from '../../shared/daily';
 import type { Puzzle } from '../../shared/puzzle';
 import {
@@ -9,10 +10,12 @@ import {
 } from '../../shared/complete-failure';
 import {
   ChevronIcon,
+  ChampionIcon,
   CloseIcon,
   CopyIcon,
-  DiscussIcon,
-  PracticeIcon,
+  CommentIcon,
+  LeaderboardIcon,
+  FlairIcon,
   RetryIcon,
   ShareIcon,
 } from './Icons';
@@ -23,8 +26,10 @@ export type ResultStatus = 'verified' | 'pending' | 'failed' | 'local';
 type ResultCardProps = {
   puzzle: Puzzle;
   length: number;
+  elapsedMs: number;
   optimal: number;
   streak: number;
+  flair: string | null;
   hintsUsed: number;
   community: CommunitySummary | null;
   status: ResultStatus;
@@ -39,8 +44,18 @@ type ResultCardProps = {
   postUrl: string | null;
   onRetry: () => void;
   onRefine: () => void;
-  onPractice: () => void;
   onClose: () => void;
+};
+
+const STALE_TIME_LIMIT_MS = 60 * 60 * 1000;
+const hasStaleTime = (elapsedMs: number): boolean => elapsedMs > STALE_TIME_LIMIT_MS;
+
+const formatTime = (elapsedMs: number): string => {
+  if (hasStaleTime(elapsedMs)) return 'Time unavailable';
+  const totalSeconds = Math.floor(Math.max(0, elapsedMs) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes} min ${seconds} sec`;
 };
 
 const countdownFor = (resetAt: string | null): string | null => {
@@ -141,8 +156,10 @@ const RouteBars = ({
 export const ResultCard = ({
   puzzle,
   length,
+  elapsedMs,
   optimal,
   streak,
+  flair,
   hintsUsed,
   community,
   status,
@@ -157,22 +174,28 @@ export const ResultCard = ({
   postUrl,
   onRetry,
   onRefine,
-  onPractice,
   onClose,
 }: ResultCardProps) => {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false);
+  const [leaderboard, setLeaderboard] = useState<{
+    entries: readonly LeaderboardEntry[];
+    yourEntry: LeaderboardEntry | null;
+  } | null>(null);
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const countdown = useCountdown(resetAt);
 
   // "Best" is the shortest route for the chamber, so a longer personal run
   // visibly overruns it instead of matching its own best.
   const best = optimal;
+  const staleTime = hasStaleTime(elapsedMs);
   const failureCopy = failure ? completeFailureCopy(failure) : null;
   const shareText = `Zygot Former · ${
     dayNumber ? `Day ${dayNumber}` : 'daily'
   } · formed in ${length} moves${
     length === optimal ? ' · shortest possible' : ''
-  }${streak > 0 ? ` · ${streak}-day streak` : ''}${
+  }${staleTime ? '' : ` · ${formatTime(elapsedMs)}`}${streak > 0 ? ` · ${streak}-day streak` : ''}${
     archive ? ' · archive' : ''
   }`;
 
@@ -196,6 +219,25 @@ export const ResultCard = ({
     }
   };
 
+  const openLeaderboard = async () => {
+    setLeaderboardOpen(true);
+    if (!date || leaderboard) return;
+    setLeaderboardLoading(true);
+    setLeaderboard(await fetchLeaderboard(date));
+    setLeaderboardLoading(false);
+  };
+
+  const comment = async () => {
+    if (!postUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareText);
+      showToast('Score copied');
+    } catch {
+      showToast('Copy failed');
+    }
+    navigateTo(postUrl);
+  };
+
   const note = (() => {
     if (status === 'pending') return 'Saving the verified result…';
     if (status === 'failed') {
@@ -211,11 +253,13 @@ export const ResultCard = ({
   })();
 
   return (
+    <>
     <section
       className="result-sheet"
       aria-labelledby="result-title"
       role="dialog"
-      aria-modal="true"
+      aria-modal={!leaderboardOpen}
+      aria-hidden={leaderboardOpen}
     >
       <button
         className="sheet-close icon-button"
@@ -233,14 +277,20 @@ export const ResultCard = ({
         today={date}
         streak={streak}
         completedToday
-        animateToday
         className="result-week"
       />
 
       <p className="result-moves">
         <strong>{length}</strong> moves
         {dayNumber ? <span className="result-day"> · Day {dayNumber}</span> : null}
+        <span className="result-time"> · {formatTime(elapsedMs)}</span>
       </p>
+      {staleTime ? (
+        <p className="result-time-note">
+          This saved time came from an earlier session. Try a different route to record a fresh time.
+        </p>
+      ) : null}
+      {flair ? <p className="earned-flair"><FlairIcon /> {flair} flair earned</p> : null}
 
       <RouteBars length={length} best={best} optimal={optimal} />
 
@@ -257,15 +307,15 @@ export const ResultCard = ({
       ) : null}
 
       <div className="result-primary-actions">
-        <button className="pill pill-grape" onClick={onPractice}>
-          <PracticeIcon /> Practice chamber
+        <button className="pill pill-grape" onClick={() => void openLeaderboard()}>
+          <LeaderboardIcon /> Leaderboard
         </button>
         <button
           className={`pill pill-grape see-details${detailsOpen ? ' is-open' : ''}`}
           onClick={() => setDetailsOpen((open) => !open)}
           aria-expanded={detailsOpen}
         >
-          {detailsOpen ? 'Hide details' : 'See details'}
+          {detailsOpen ? 'Hide details' : 'Show details'}
           <ChevronIcon className="see-details-chevron" />
         </button>
       </div>
@@ -281,35 +331,98 @@ export const ResultCard = ({
             <span>{length === optimal ? 'Shortest route' : `${length - optimal} over shortest`}</span>
           </div>
 
-          <Histogram community={community} />
-
           <div className="share-row">
-            <button className="pill pill-grape pill-small" onClick={() => void share()}>
-              <ShareIcon /> Share
+            <button
+              className="pill pill-grape pill-small icon-only-action"
+              onClick={() => void share()}
+              aria-label="Share result"
+              title="Share result"
+            >
+              <ShareIcon />
             </button>
-            <button className="pill pill-grape pill-small" onClick={() => void copy()}>
-              <CopyIcon /> {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy'}
+            <button
+              className="pill pill-grape pill-small icon-only-action"
+              onClick={() => void copy()}
+              aria-label={copyState === 'copied' ? 'Result copied' : copyState === 'failed' ? 'Copy failed' : 'Copy result'}
+              title={copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy result'}
+            >
+              <CopyIcon />
             </button>
             {postUrl ? (
-              <button className="pill pill-grape pill-small" onClick={() => navigateTo(postUrl)}>
-                <DiscussIcon /> Discuss
+              <button className="pill pill-grape pill-small" onClick={() => void comment()}>
+                <CommentIcon /> Comment score
               </button>
             ) : null}
           </div>
-          <p className="share-text" aria-live="polite">
-            {shareText}
-          </p>
-
           <div className="result-actions">
-            <button className="pill pill-grape pill-small" onClick={onRefine}>
-              <RetryIcon /> Try a shorter route
+            <button className="pill pill-pink pill-small" onClick={onRefine}>
+              <RetryIcon /> Try a different route
             </button>
             {countdown ? (
               <span className="countdown">Next chamber in {countdown}</span>
             ) : null}
           </div>
+
+          <Histogram community={community} />
         </div>
       ) : null}
     </section>
+      {leaderboardOpen ? (
+        <div
+          className="overlay leaderboard-overlay"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setLeaderboardOpen(false);
+          }}
+        >
+          <section className="leaderboard-window" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+            <button
+              className="sheet-close icon-button"
+              onClick={() => setLeaderboardOpen(false)}
+              aria-label="Close leaderboard"
+            >
+              <CloseIcon />
+            </button>
+            <h2 id="leaderboard-title">Daily leaderboard</h2>
+            <div className="leaderboard-your-score">
+              <span>Your score</span>
+              <strong>
+                {leaderboard?.yourEntry ? `#${leaderboard.yourEntry.rank} · ` : ''}
+                {leaderboard?.yourEntry?.moves ?? length} moves ·{' '}
+                {formatTime(leaderboard?.yourEntry?.elapsedMs ?? elapsedMs)}
+              </strong>
+            </div>
+            {leaderboardLoading ? <p className="leaderboard-state">Loading scores…</p> : null}
+            {!leaderboardLoading && leaderboard?.entries.length === 0 ? (
+              <p className="leaderboard-state">
+                {leaderboard.yourEntry
+                  ? 'Your score is on the board.'
+                  : status === 'verified'
+                    ? 'Your score is shown above.'
+                    : 'Sign in to add a verified score.'}
+              </p>
+            ) : null}
+            {leaderboard && leaderboard.entries.length > 0 ? (
+              <ol className="leaderboard-list">
+                {leaderboard.entries.map((entry) => (
+                  <li key={`${entry.rank}-${entry.username}`}>
+                    <span className="leaderboard-rank">
+                      {entry.rank}
+                      {entry.rank === 1 ? <ChampionIcon className="leaderboard-crown" /> : null}
+                    </span>
+                    <span className="leaderboard-name">
+                      u/{entry.username}
+                      {entry.flair ? <> · <FlairIcon /> {entry.flair}</> : null}
+                    </span>
+                    <span className="leaderboard-score">
+                      {entry.moves} moves · {formatTime(entry.elapsedMs)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+          </section>
+        </div>
+      ) : null}
+    </>
   );
 };

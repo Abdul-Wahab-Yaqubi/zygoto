@@ -1,0 +1,149 @@
+{
+  "id": "daily-02",
+  "title": "The Long Thread",
+  "objective": "",
+  "lesson": "Daily chamber",
+  "width": 8,
+  "height": 7,
+  "walls": [
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 6,
+      "y": 5
+    },
+    {
+      "x": 5,
+      "y": 5
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 4,
+      "y": 4
+    },
+    {
+      "x": 4,
+      "y": 2
+    },
+    {
+      "x": 6,
+      "y": 3
+    },
+    {
+      "x": 4,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 5
+    }
+  ],
+  "body": [
+    {
+      "x": 1,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 6
+    },
+    {
+      "x": 0,
+      "y": 6
+    },
+    {
+      "x": 0,
+      "y": 5
+    }
+  ],
+  "receptors": [
+    {
+      "marker": "A",
+      "cell": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "marker": "B",
+      "cell": {
+        "x": 7,
+        "y": 4
+      }
+    },
+    {
+      "marker": "C",
+      "cell": {
+        "x": 3,
+        "y": 6
+      }
+    }
+  ],
+  "membranes": [
+    {
+      "marker": "A",
+      "a": {
+        "x": 2,
+        "y": 0
+      },
+      "b": {
+        "x": 3,
+        "y": 0
+      }
+    },
+    {
+      "marker": "B",
+      "a": {
+        "x": 6,
+        "y": 6
+      },
+      "b": {
+        "x": 5,
+        "y": 6
+      }
+    },
+    {
+      "marker": "C",
+      "a": {
+        "x": 2,
+        "y": 4
+      },
+      "b": {
+        "x": 3,
+        "y": 4
+      }
+    }
+  ],
+  "goal": {
+    "kind": "fusion",
+    "egg": {
+      "x": 3,
+      "y": 4
+    },
+    "dock": {
+      "x": 2,
+      "y": 6
+    }
+  },
+  "difficulty": "hard",
+  "tags": [
+    "deep",
+    "three membranes",
+    "long route"
+  ],
+  "rulesVersion": 1,
+  "boardRevision": 2
+}

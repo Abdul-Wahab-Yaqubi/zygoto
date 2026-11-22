@@ -5,7 +5,8 @@ four-cell sperm moves one cell per press. Its glowing **tail tip** is a key that
 arrives three moves late: only the tip activates a receptor, and only while it
 stands on it. Open the membranes, then dock head and tip at the egg.
 
-One chamber per UTC day. No timer, lives, energy, ads or biology knowledge.
+One chamber per UTC day. Solve at your own pace; verified scores rank by moves,
+then server-recorded completion time. No lives, energy, ads or biology knowledge.
 
 ## How to play
 
@@ -20,7 +21,7 @@ One chamber per UTC day. No timer, lives, energy, ads or biology knowledge.
   a closed membrane. Closing a gate is not a collision.
 - Enter the egg on the move the resulting tip lands on the dock. A mistimed
   attempt is blocked with an explanation and does not end the run.
-- Undo and restart are free and unlimited. Hints are progressive and allowed for
+- Undo is free and unlimited. Hints are progressive and allowed for
   everyone. Completion counts once per player per day; your best route is kept.
 
 Controls: tap a cell next to the head, use the direction pad, or use arrow keys
@@ -38,10 +39,10 @@ Controls: tap a cell next to the head, use the direction pad, or use arrow keys
 | `src/client/game.tsx` | Tutorial, daily and practice flows |
 | `src/client/components/Chamber.tsx` | Board session, controls, feedback |
 | `src/client/components/PuzzleBoard.tsx` | Accessible SVG board renderer |
-| `src/client/components/ResultCard.tsx` | Result, share, histogram, countdown |
+| `src/client/components/ResultCard.tsx` | Result, leaderboard, spoiler-free sharing, histogram, countdown |
 | `src/server/content/puzzles.ts` | **Server-only** 30-day manifest and practice set |
 | `src/server/core/daily.ts` | Immutable date/post binding and board lookup |
-| `src/server/core/progress.ts` | Saves, verified completion, streak, histogram |
+| `src/server/core/progress.ts` | Saves, verified completion, streak, leaderboard, histogram |
 | `src/server/core/post.ts` | Retry-safe daily post creation |
 | `src/server/routes/api.ts` | Public API |
 | `src/server/routes/scheduler.ts` | Periodic daily maintenance |
@@ -126,18 +127,21 @@ through a public endpoint.
 |---|---|
 | `GET /api/init?date=` | Trusted post context, the bound board, server time/reset, progress, community, streak, saveability |
 | `POST /api/progress` | Saves a legal move prefix with a revision; `409` returns the saved route |
-| `POST /api/complete` | Replays the whole submitted route, verifies fusion, records first completion / best / streak / histogram |
+| `POST /api/start` | Records the server-side start time for the signed-in daily attempt |
+| `POST /api/complete` | Replays the submitted route and records moves, server elapsed time, streak, flair and histogram |
+| `GET /api/leaderboard?date=` | Top ten verified Reddit usernames; fewest moves, then fastest time |
 | `GET /api/community?date=` | Anonymous route-length buckets and unique finisher count |
 | `GET /api/practice` | The four single-gate practice chambers |
 | `POST /api/privacy/delete` | Deletes the signed-in player's progress, streak, index and histogram contribution |
 
 The client sends only `{ date, moves, revision }`. It never sends a score, user
-id, subreddit, "won" flag or elapsed time. The server derives identity from the
-Devvit context, replays every trace against canonical content, and caps traces
-at 2,048 moves. Writes are rate limited per user/day.
+id, subreddit, "won" flag or elapsed time. The server derives identity and the
+Reddit username from Devvit, replays every trace against canonical content, and
+uses server timestamps for ranking. Traces are capped at 2,048 moves; writes
+are rate limited per user/day.
 
 Completion uses Redis `WATCH`/`MULTI`/`EXEC` over the player's progress, the
-first-completion guard, the player record and the day's histogram. An improved
+first-completion guard, the player record, histogram and leaderboard. An improved
 route moves one user's contribution between buckets; retries never add a
 finisher twice. A transaction conflict is retried a few times and then reported
 as an error, not silently dropped.
@@ -146,20 +150,26 @@ as an error, not silently dropped.
 
 Installation-scoped Devvit Redis keys:
 
-- `progress:{date}:{userId}` — move trace, revision, best, completion flag
+- `progress:{date}:{userId}` — move trace, revision, best, completion flag, start and elapsed time
 - `first:{date}:{userId}` — first verified completion guard
 - `player:{userId}` — streak and last eligible date
 - `community:{date}` — anonymous histogram buckets and finisher count
+- `leaderboard:{date}` — ordered user IDs by moves and elapsed time
+- `leaderboard-users:{date}` — usernames, ranked scores and earned streak flair
 - `index:{userId}` — dates the player has touched, for bounded deletion
 - `daily:{date}`, `post:{postId}` — post orchestration and immutable mapping
 - `rl:{date}:{userId}`, `wipe:{userId}` — write limiting and deletion guard
 
 Detailed progress, player records, community data and post mappings expire after
 30–90 days. Deletion removes progress, guard, index, player record and the
-player's histogram contribution (finisher and bucket). A 60-second wipe guard
+player's histogram and leaderboard entries. A 60-second wipe guard
 prevents an in-flight save from recreating deleted data; play after that window
 creates fresh records. Deleting a Reddit post does not automatically call the
 app, so post cleanup is also handled by the 90-day mapping expiry.
+
+Daily leaderboard entries publicly show the Reddit username, move count,
+elapsed time and any earned streak flair. These entries are held in the app's
+installation-scoped Redis and are removed by the player's data deletion action.
 
 Guest play is intentionally not stored under a shared account. Guests can solve
 locally; only signed-in results are saved.
@@ -200,19 +210,26 @@ tomorrow plus the remaining hard slots. Run `npm run content:verify` after it.
 
 The game opens straight onto the daily chamber. The header reads **DAY n** and
 shows a Monday–Sunday streak row: finished days hold a formed-zygote vector.
+The first screen introduces the sperm-and-egg story over a playful clay-style
+hero image and offers a daily Play, Continue, or result action.
 Membranes are identified by colour (red / blue / purple), not letters. Arrow
 keys and WASD work without focusing the board; touch uses swipe, a tap on a
-neighbouring cell, or the direction pad. The result is a closable sheet with a
-big **ZYGOT FORMED** title, the streak row, best/your route bars and a
-**See details** toggle. Lessons and practice both have a top back bar to the
-daily chamber. `CONTENT_VERSION` is 3.
+neighbouring cell, or the Font Awesome direction pad. Receptors and membranes
+use colour as their only marker identifier. The tail tip takes the active
+receptor's colour, membranes animate open, blocked walls flash, and receptor
+circles glow in their matching colours when blocked. The result is a closable sheet
+with a big **ZYGOT FORMED** title, the streak row, best/your route bars and a
+**Show details** toggle. The result also links to the daily leaderboard with
+move/time ranking and 7-day streak flair. Lessons and practice both have a top back bar to the
+daily chamber. `CONTENT_VERSION` is 4.
 
 ## Known limits
 
 - The daily calendar has 30 boards. Extend it before 2026-12-19.
 - Journeys analytics are not integrated; the app works without them.
 - Scores are verified as legal routes, not as proof that a human solved unaided.
-- The community view is an anonymous histogram, not a public leaderboard.
+- Daily leaderboards show Reddit usernames and verified moves/time; scores prove
+  a legal route, not that a human solved unaided.
 - Automated tests cover the engine, solver, calendar and every published board.
   Reddit-client, iframe and authenticated save flows still require a signed-in
   playtest on a device; they are not simulated in this repository.
@@ -223,3 +240,5 @@ Original code, puzzle design and SVG geometry for this project. Built with
 React, Vite, Hono and Devvit Web. The biological theme is a fictional logic
 mechanism, not a simulation or medical content. Display type is Fredoka (SIL
 Open Font License 1.1; license text in `public/fonts/OFL.txt`).
+Controls and result actions use Font Awesome Free Solid icons (Fonticons, Inc.;
+CC BY 4.0 and MIT; [license](https://fontawesome.com/license/free)).

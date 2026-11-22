@@ -1,16 +1,19 @@
 import { Hono, type Context } from 'hono';
-import { context } from '@devvit/web/server';
+import { context, reddit } from '@devvit/web/server';
 import type {
   ApiErrorCode,
   ApiErrorResponse,
+  ArchiveEntry,
   CompleteResponse,
   DeleteResponse,
   InitResponse,
   CommunitySummary,
+  LeaderboardResponse,
   ProgressResult,
 } from '../../shared/api';
 import {
   dayNumber,
+  dateForIndex,
   isDateKey,
   isEligibleDate,
   nextResetAt,
@@ -22,7 +25,7 @@ import {
   type ContentPuzzle,
   type Direction,
 } from '../../shared/puzzle';
-import { boardForDate, practiceBoards, resolveBoard, totalDays } from '../core/daily';
+import { boardForDate, resolveBoard, totalDays } from '../core/daily';
 import {
   completeDaily,
   deletePlayerData,
@@ -30,7 +33,9 @@ import {
   loadStreak,
   parseMoves,
   readCommunity,
+  readLeaderboard,
   saveProgress,
+  startDailyAttempt,
 } from '../core/progress';
 import type { ProgressState } from '../../shared/api';
 
@@ -209,6 +214,26 @@ api.post('/progress', async (c) => {
   }
 });
 
+api.post('/start', async (c) => {
+  const userId = context.userId;
+  if (!userId) return fail(c, 401, 'unauthenticated', 'Sign in to time a result.');
+  const raw: unknown = await c.req.json().catch(() => null);
+  const body = typeof raw === 'object' && raw !== null && 'date' in raw && typeof raw.date === 'string'
+    ? { date: raw.date }
+    : null;
+  if (!body || !isDateKey(body.date)) return fail(c, 400, 'invalid', 'Invalid date.');
+  const puzzle = await boardForScoring(body.date);
+  if (!puzzle) return fail(c, 403, 'not-eligible', 'This chamber can no longer be timed.');
+  try {
+    const outcome = await startDailyAttempt(puzzle, body.date, userId);
+    if (outcome === 'started') return c.json({ type: 'started' });
+    return fail(c, 429, 'rate-limited', 'Could not start the timer.');
+  } catch (error) {
+    console.error('attempt start failed', error);
+    return fail(c, 500, 'unavailable', 'Could not start the timer.');
+  }
+});
+
 api.post('/complete', async (c) => {
   const userId = context.userId;
   if (!userId) return fail(c, 401, 'unauthenticated', 'Sign in to record a result.');
@@ -227,7 +252,14 @@ api.post('/complete', async (c) => {
   }
 
   try {
-    const outcome = await completeDaily(puzzle, body.date, userId, body.moves);
+    const username = await reddit.getCurrentUsername();
+    const outcome = await completeDaily(
+      puzzle,
+      body.date,
+      userId,
+      body.moves,
+      username ?? 'Redditor'
+    );
     if (outcome.kind === 'verified') {
       const response: CompleteResponse = {
         type: 'complete',
@@ -235,7 +267,9 @@ api.post('/complete', async (c) => {
         length: outcome.length,
         optimal: outcome.optimal,
         best: outcome.best,
+        elapsedMs: outcome.elapsedMs,
         streak: outcome.streak,
+        flair: outcome.flair,
         community: outcome.community,
       };
       return c.json(response, 200);
@@ -254,6 +288,26 @@ api.post('/complete', async (c) => {
   } catch (error) {
     console.error('completion failed', error);
     return fail(c, 500, 'unavailable', 'Could not record the result.');
+  }
+});
+
+api.get('/leaderboard', async (c) => {
+  const date = c.req.query('date') ?? todayKey();
+  if (!isDateKey(date)) return fail(c, 400, 'invalid', 'Invalid date.');
+  const resolved = await resolveBoard(new Date(), date);
+  if (!resolved || resolved.mode === 'preview') {
+    return fail(c, 403, 'not-eligible', 'No leaderboard for this date.');
+  }
+  try {
+    const response: LeaderboardResponse = await readLeaderboard(
+      date,
+      context.userId ?? null,
+      contentRevision(resolved.puzzle)
+    );
+    return c.json(response);
+  } catch (error) {
+    console.error('leaderboard read failed', error);
+    return fail(c, 500, 'unavailable', 'Could not read leaderboard.');
   }
 });
 
@@ -291,6 +345,20 @@ api.post('/privacy/delete', async (c) => {
   }
 });
 
-api.get('/practice', async (c) => {
-  return c.json({ boards: practiceBoards });
+api.get('/archive', async (c) => {
+  const today = todayKey();
+  const entries: ArchiveEntry[] = [];
+  for (let index = totalDays - 1; index >= 0; index -= 1) {
+    const date = dateForIndex(index);
+    if (date >= today) continue;
+    const board = boardForDate(date);
+    if (!board) continue;
+    entries.push({
+      date,
+      dayNumber: dayNumber(date) ?? index + 1,
+      title: board.title,
+      difficulty: board.difficulty,
+    });
+  }
+  return c.json({ type: 'archive', entries });
 });

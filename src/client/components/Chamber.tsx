@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -18,11 +19,19 @@ import {
   type Body,
   type Cell,
   type Direction,
+  type Marker,
   type Puzzle,
 } from '../../shared/puzzle';
 import { solve, solveFrom } from '../../shared/solver';
 import { markerName, type EggMood } from '../lib/characters';
-import { HintIcon, RestartIcon, UndoIcon } from './Icons';
+import {
+  DownIcon,
+  HintIcon,
+  LeftIcon,
+  RightIcon,
+  UndoIcon,
+  UpIcon,
+} from './Icons';
 import { PuzzleBoard } from './PuzzleBoard';
 
 type Feedback = { tone: 'info' | 'warn' | 'good'; text: string };
@@ -73,11 +82,11 @@ const blockMessage = (
     case 'body':
       return 'The body is in the way — only the cell the tip leaves frees up.';
     case 'membrane':
-      return `The ${colourList(
-        reason.markers
-      )} membrane is closed. The tip is at ${cellLabel(
+      return `Tail tip at ${cellLabel(
         tip
-      )}; it opens a gate only once it arrives.`;
+      )}. Put it on the ${colourList(
+        reason.markers
+      )} receptor to open this membrane.`;
     case 'egg-not-docked':
       return `The egg needs a simultaneous dock. Your tip is at ${cellLabel(
         tip
@@ -154,6 +163,8 @@ export const Chamber = ({
   const [hintDirection, setHintDirection] = useState<Direction | null>(null);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [blockedPulse, setBlockedPulse] = useState(0);
+  const [blockedCell, setBlockedCell] = useState<Cell | null>(null);
+  const [blockedMarkers, setBlockedMarkers] = useState<readonly Marker[]>([]);
   const [fusing, setFusing] = useState(false);
   const [fusionFrom, setFusionFrom] = useState<Cell | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -166,7 +177,7 @@ export const Chamber = ({
 
   const body = session.bodies.at(-1) ?? puzzle.body;
   const moveCount = session.moves.length;
-  const optimal = solve(puzzle).moves.length;
+  const optimal = useMemo(() => solve(puzzle).moves.length, [puzzle]);
   const solved = session.won;
   const openNow = openMarkers(puzzle, tipOf(body));
   const mood: EggMood = solved
@@ -179,7 +190,11 @@ export const Chamber = ({
 
   useEffect(() => {
     if (blockedPulse === 0) return;
-    const timer = window.setTimeout(() => setBlockedPulse(0), 900);
+    const timer = window.setTimeout(() => {
+      setBlockedPulse(0);
+      setBlockedCell(null);
+      setBlockedMarkers([]);
+    }, 900);
     return () => window.clearTimeout(timer);
   }, [blockedPulse]);
 
@@ -192,6 +207,11 @@ export const Chamber = ({
     if (session.won || locked) return;
     const outcome = move(puzzle, body, direction);
     if (outcome.kind === 'blocked') {
+      const target = step(headOf(body), direction);
+      setBlockedCell(target);
+      setBlockedMarkers(
+        outcome.reason.kind === 'membrane' ? outcome.reason.markers : []
+      );
       setBlockedPulse((pulse) => pulse + 1);
       setFeedback({
         tone: 'warn',
@@ -200,6 +220,9 @@ export const Chamber = ({
       return;
     }
 
+    setBlockedPulse(0);
+    setBlockedCell(null);
+    setBlockedMarkers([]);
     const moves = [...session.moves, direction];
     const next: InitialState = {
       bodies: [...session.bodies, outcome.body],
@@ -323,17 +346,11 @@ export const Chamber = ({
     setHintDirection(null);
     setFusing(false);
     setFusionFrom(null);
+    setBlockedPulse(0);
+    setBlockedCell(null);
+    setBlockedMarkers([]);
     commit({ bodies, moves, won: false });
     setFeedback({ tone: 'info', text: 'One move undone.' });
-  };
-
-  const restart = () => {
-    setHintDirection(null);
-    setHintsUsed(0);
-    setFusing(false);
-    setFusionFrom(null);
-    commit({ bodies: [puzzle.body], moves: [], won: false });
-    setFeedback({ tone: 'info', text: 'Restarted. No penalty.' });
   };
 
   const requestHint = () => {
@@ -342,7 +359,7 @@ export const Chamber = ({
     if (!result.solved || !direction) {
       setFeedback({
         tone: 'warn',
-        text: 'No route to the goal from here. Undo a move or restart.',
+        text: 'No route to the goal from here. Undo a move to try another path.',
       });
       return;
     }
@@ -377,7 +394,11 @@ export const Chamber = ({
             mood={mood}
             facing={facingOf(body)}
             onPick={pickCell}
+            blockedCell={blockedCell}
+            blockedMarkers={blockedMarkers}
+            blockedPulse={blockedPulse}
             fusing={fusing}
+            formed={solved}
             fusionFrom={fusionFrom}
           />
           {overlay}
@@ -398,15 +419,6 @@ export const Chamber = ({
         >
           <UndoIcon />
           <span>Undo</span>
-        </button>
-        <button
-          className="action-button"
-          onClick={restart}
-          aria-label="Restart the chamber"
-          title="Restart (free)"
-        >
-          <RestartIcon />
-          <span>Restart</span>
         </button>
         {allowHint ? (
           <button
@@ -434,7 +446,7 @@ export const Chamber = ({
           aria-label="Move up"
           disabled={solved}
         >
-          ↑
+          <UpIcon />
         </button>
         <button
           className="dpad-left"
@@ -442,7 +454,7 @@ export const Chamber = ({
           aria-label="Move left"
           disabled={solved}
         >
-          ←
+          <LeftIcon />
         </button>
         <button
           className="dpad-down"
@@ -450,7 +462,7 @@ export const Chamber = ({
           aria-label="Move down"
           disabled={solved}
         >
-          ↓
+          <DownIcon />
         </button>
         <button
           className="dpad-right"
@@ -458,7 +470,7 @@ export const Chamber = ({
           aria-label="Move right"
           disabled={solved}
         >
-          →
+          <RightIcon />
         </button>
       </div>
     </>

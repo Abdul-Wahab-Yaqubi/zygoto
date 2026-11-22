@@ -85,7 +85,7 @@ export const parseDirections = (value: unknown): Direction[] | null => {
 
 export const RULES_VERSION = 1;
 /** Bumped for every shipped content/UI build; surfaced on the daily post. */
-export const CONTENT_VERSION = 3;
+export const CONTENT_VERSION = 4;
 
 export const DIRECTIONS: readonly Direction[] = ['up', 'left', 'down', 'right'];
 

@@ -26,7 +26,11 @@ type PuzzleBoardProps = {
   mood: EggMood;
   facing: Direction;
   onPick: (cell: Cell) => void;
+  blockedCell?: Cell | null;
+  blockedMarkers?: readonly Marker[];
+  blockedPulse?: number;
   fusing?: boolean;
+  formed?: boolean;
   fusionFrom?: Cell | null;
 };
 
@@ -63,47 +67,6 @@ const FACING_VECTOR: Record<Direction, { x: number; y: number }> = {
   right: { x: 1, y: 0 },
 };
 
-/**
- * Receptors carry no letters. A red / blue / purple gem identifies each one,
- * and the shape gives a second cue for colour-blind players.
- */
-const MarkerGem = ({
-  marker,
-  x,
-  y,
-  size = 4.2,
-}: {
-  marker: Marker;
-  x: number;
-  y: number;
-  size?: number;
-}) => {
-  const color = MARKER_COLORS[marker];
-  if (marker === 'B') {
-    return (
-      <rect
-        x={x - size}
-        y={y - size}
-        width={size * 2}
-        height={size * 2}
-        transform={`rotate(45 ${x} ${y})`}
-        fill={color}
-      />
-    );
-  }
-  if (marker === 'C') {
-    return (
-      <polygon
-        points={`${x},${y - size} ${x + size},${y + size * 0.8} ${
-          x - size
-        },${y + size * 0.8}`}
-        fill={color}
-      />
-    );
-  }
-  return <circle cx={x} cy={y} r={size} fill={color} />;
-};
-
 export const PuzzleBoard = ({
   puzzle,
   body,
@@ -111,12 +74,20 @@ export const PuzzleBoard = ({
   mood,
   facing,
   onPick,
+  blockedCell = null,
+  blockedMarkers = [],
+  blockedPulse = 0,
   fusing = false,
+  formed = false,
   fusionFrom = null,
 }: PuzzleBoardProps) => {
   const head = body[0];
   const tip = tipOf(body);
   const open = openMarkers(puzzle, tip);
+  const tipMarker = blockedMarkers[0] ?? open[0];
+  const tipFeedbackColor = tipMarker
+    ? MARKER_COLORS[tipMarker]
+    : undefined;
   const legal = legalDirections(puzzle, body);
   const hintTarget = hintDirection ? step(head, hintDirection) : null;
   const wallKeys = new Set(puzzle.walls.map(cellKey));
@@ -173,8 +144,7 @@ export const PuzzleBoard = ({
           x2={vertical ? mid.x : mid.x + reach}
           y2={vertical ? mid.y + reach : mid.y}
         />
-        <circle className="membrane-badge" cx={badge.x} cy={badge.y} r={10} />
-        <MarkerGem marker={membrane.marker} x={badge.x} y={badge.y} size={4.2} />
+        <circle className="membrane-badge" cx={badge.x} cy={badge.y} r={8} />
       </g>
     );
   };
@@ -244,10 +214,17 @@ export const PuzzleBoard = ({
               const cell = { x, y };
               const key = cellKey(cell);
               const solid = wallKeys.has(key);
+              const isBlocked =
+                solid &&
+                blockedCell !== null &&
+                blockedCell.x === x &&
+                blockedCell.y === y;
               return (
                 <rect
-                  key={key}
-                  className={solid ? 'cell cell-wall' : 'cell'}
+                  key={isBlocked ? `${key}-blocked-${blockedPulse}` : key}
+                  className={`cell${solid ? ' cell-wall' : ''}${
+                    isBlocked ? ' is-blocked' : ''
+                  }`}
                   x={x * CELL + GAP}
                   y={y * CELL + GAP}
                   width={CELL - GAP * 2}
@@ -275,46 +252,30 @@ export const PuzzleBoard = ({
               puzzle.goal.kind === 'fusion' &&
               puzzle.goal.dock.x === x &&
               puzzle.goal.dock.y === y;
+            const receptorTargeted = markers.some((marker) =>
+              blockedMarkers.includes(marker)
+            );
+            const receptorMarker =
+              markers.find((marker) => blockedMarkers.includes(marker)) ??
+              markers[0];
             return (
               <g key={key}>
-                {markers.length > 0 && (
-                  <>
-                    {markers.map((marker, index) => {
-                      const gemX =
-                        point.x + (index - (markers.length - 1) / 2) * 14;
-                      const gemY = point.y + 20;
-                      return (
-                        <g
-                          key={marker}
-                          className="receptor"
-                          style={{ color: MARKER_COLORS[marker] }}
-                        >
-                          <circle
-                            className="receptor-ring"
-                            cx={gemX}
-                            cy={gemY}
-                            r={8}
-                          />
-                          <MarkerGem
-                            marker={marker}
-                            x={gemX}
-                            y={gemY}
-                            size={3.6}
-                          />
-                        </g>
-                      );
-                    })}
+                {receptorMarker ? (
+                  <g
+                    key={`${receptorMarker}${
+                      receptorTargeted ? `-target-${blockedPulse}` : ''
+                    }`}
+                    className={`receptor${receptorTargeted ? ' is-targeted' : ''}`}
+                    style={{ color: MARKER_COLORS[receptorMarker] }}
+                  >
                     <circle
                       className="receptor-halo"
                       cx={point.x}
                       cy={point.y}
                       r={27}
-                      style={{
-                        stroke: MARKER_COLORS[markers[0] ?? 'A'],
-                      }}
                     />
-                  </>
-                )}
+                  </g>
+                ) : null}
                 {isDock && (
                   <g className="dock">
                     <circle
@@ -381,6 +342,7 @@ export const PuzzleBoard = ({
           cx={tipPoint.x}
           cy={tipPoint.y}
           r={29}
+          style={tipFeedbackColor ? { stroke: tipFeedbackColor } : undefined}
         />
       )}
 
@@ -397,9 +359,17 @@ export const PuzzleBoard = ({
       <BodySegment x={centerOf(body[1]).x} y={centerOf(body[1]).y} size={9} />
       <BodySegment x={centerOf(body[2]).x} y={centerOf(body[2]).y} size={6} />
 
-      <TailTip x={tipPoint.x} y={tipPoint.y} ready={open.length > 0} />
+      <TailTip
+        x={tipPoint.x}
+        y={tipPoint.y}
+        ready={open.length > 0}
+        {...(tipFeedbackColor ? { markerColor: tipFeedbackColor } : {})}
+        targeted={blockedMarkers.length > 0}
+      />
 
-      {eggPoint ? (
+      {eggPoint && formed && !fusing ? (
+        <Zygote x={eggPoint.x} y={eggPoint.y} r={18} />
+      ) : eggPoint ? (
         <g className={fusing ? 'egg-fusing' : undefined}>
           <EggFace
             x={eggPoint.x}
@@ -423,9 +393,9 @@ export const PuzzleBoard = ({
             </g>
           </g>
         </g>
-      ) : (
+      ) : !formed || !eggPoint ? (
         <SpermHead x={headPoint.x} y={headPoint.y} look={headLook} />
-      )}
+      ) : null}
 
       {xAxis.map((x) => (
         <g key={`hit-${x}`}>

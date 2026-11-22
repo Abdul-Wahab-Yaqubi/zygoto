@@ -28,7 +28,7 @@ export const teachingPuzzles: readonly [Puzzle, Puzzle, Puzzle] = [
     id: 'teach-2-tip-opens',
     title: 'Only the tip opens',
     objective:
-      'Reach the ringed cell behind membrane A. The head cannot open it — only the tail tip can.',
+      'Reach the ringed cell behind the red membrane. Only the tail tip on the red receptor can open it.',
     lesson: 'Delayed, tip-only activation',
     width: 4,
     height: 4,
@@ -50,7 +50,7 @@ export const teachingPuzzles: readonly [Puzzle, Puzzle, Puzzle] = [
     id: 'teach-3-dock',
     title: 'Head and tip together',
     objective:
-      'Open membrane A, then enter the egg exactly when the tail tip reaches the dock.',
+      'Open the red membrane, then enter the egg exactly when the tail tip reaches the dock.',
     lesson: 'Gate crossing plus docking',
     width: 5,
     height: 5,

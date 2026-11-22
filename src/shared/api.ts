@@ -11,6 +11,8 @@ export type ProgressState = {
   best: number | null;
   completed: boolean;
   startedAt: string | null;
+  elapsedMs: number | null;
+  flair: string | null;
 };
 
 export type CommunityBucket = {
@@ -22,6 +24,32 @@ export type CommunitySummary = {
   finishers: number;
   buckets: readonly CommunityBucket[];
   yourBest: number | null;
+};
+
+export type LeaderboardEntry = {
+  rank: number;
+  username: string;
+  moves: number;
+  elapsedMs: number;
+  flair: string | null;
+};
+
+export type LeaderboardResponse = {
+  type: 'leaderboard';
+  entries: readonly LeaderboardEntry[];
+  yourEntry: LeaderboardEntry | null;
+};
+
+export type ArchiveEntry = {
+  date: string;
+  dayNumber: number;
+  title: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+};
+
+export type ArchiveResponse = {
+  type: 'archive';
+  entries: readonly ArchiveEntry[];
 };
 
 export type GameMode = 'daily' | 'archive' | 'preview';
@@ -68,7 +96,9 @@ export type CompleteResponse = {
   length: number;
   optimal: number;
   best: number | null;
+  elapsedMs: number;
   streak: number;
+  flair: string | null;
   community: CommunitySummary;
 };
 

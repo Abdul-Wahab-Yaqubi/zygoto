@@ -1,13 +1,23 @@
 import './index.css';
 import './fun.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { showLoginPrompt, showToast } from '@devvit/web/client';
 import { Chamber } from './components/Chamber';
-import { BackIcon, CloseIcon } from './components/Icons';
+import { ZygoteMark } from './components/Characters';
+import {
+  ArchiveIcon,
+  ArrowIcon,
+  BackIcon,
+  CloseIcon,
+  HelpIcon,
+  LessonsIcon,
+} from './components/Icons';
 import { ResultCard, type ResultStatus } from './components/ResultCard';
 import { StreakWeek } from './components/StreakWeek';
 import type { CompleteFailure } from '../shared/complete-failure';
+import { formatDateLabel } from '../shared/daily';
+import type { ArchiveEntry } from '../shared/api';
 import {
   clearDraft,
   loadDraft,
@@ -17,25 +27,21 @@ import {
 import {
   deleteMyData,
   fetchInit,
-  fetchPractice,
+  fetchArchive,
+  postAttemptStart,
   postComplete,
   postProgress,
 } from './lib/requests';
-import type {
-  CompleteResponse,
-  InitResponse,
-  ProgressState,
-} from '../shared/api';
+import type { CompleteResponse, InitResponse, ProgressState } from '../shared/api';
 import {
   contentRevision,
-  type ContentPuzzle,
   type Direction,
   type Puzzle,
 } from '../shared/puzzle';
 import { solve } from '../shared/solver';
 import { teachingPuzzles } from '../shared/teaching';
 
-type Stage = 'tutorial' | 'daily' | 'practice';
+type Stage = 'tutorial' | 'daily' | 'archive';
 
 type Completion =
   | { kind: 'idle' }
@@ -53,10 +59,14 @@ const WinOverlay = ({
   puzzle,
   length,
   optimal,
+  actionLabel,
+  onAction,
 }: {
   puzzle: Puzzle;
   length: number;
   optimal: number;
+  actionLabel: string;
+  onAction: () => void;
 }) => (
   <div className="win" role="region" aria-label="Chamber complete">
     <p className="win-kicker">
@@ -64,6 +74,9 @@ const WinOverlay = ({
     </p>
     <h2>{length} moves</h2>
     <p className="win-stats">Shortest possible: {optimal}</p>
+    <button className="primary win-next" onClick={onAction}>
+      {actionLabel} <ArrowIcon />
+    </button>
   </div>
 );
 
@@ -104,20 +117,94 @@ const HelpOverlay = ({
             <CloseIcon />
           </button>
         </div>
+        <h3 className="help-section-title">How to solve it</h3>
         <ol className="rule-list">
           <li>
-            The <strong>head</strong> moves one cell per press; the three tail cells follow the path it leaves.
+            Move the <strong>head</strong> with arrow keys, WASD, swipe, or tap a neighboring cell. The body follows.
           </li>
           <li>
-            Only the <strong>tail tip</strong> activates a receptor, and only while it is standing on it. A matching membrane then opens for the head.
+            Put the <strong>tail tip</strong> on a receptor to open the membrane of the same color.
           </li>
           <li>
-            The tip arrives <strong>three moves late</strong>. Ask where the head must be when the tip finally reaches the receptor.
+            Plan ahead: the tail tip reaches each cell three moves after the head passes it.
           </li>
           <li>
-            Form the zygote by entering the egg on the move the tip lands on the dock. Undo and restart are free and unlimited.
+            Enter the <strong>egg</strong> on the exact move the tail tip lands on the <strong>dock</strong>. Undo is free.
           </li>
         </ol>
+        <h3 className="help-section-title">Know the pieces</h3>
+        <div className="help-object-grid">
+          <div className="help-object">
+            <svg viewBox="0 0 48 48" className="help-object-art" aria-hidden="true">
+              <ellipse cx="24" cy="24" rx="16" ry="14" fill="#fffaf7" stroke="#d997b2" strokeWidth="2" />
+              <circle cx="19" cy="23" r="2" fill="#30203d" /><circle cx="29" cy="23" r="2" fill="#30203d" />
+              <path d="M20 29q4 4 8 0" fill="none" stroke="#30203d" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <span><strong>Head</strong><small>Moves one cell at a time.</small></span>
+          </div>
+          <div className="help-object">
+            <svg viewBox="0 0 48 48" className="help-object-art" aria-hidden="true">
+              <path d="M12 24h25" stroke="#f6a9bd" strokeWidth="5" strokeLinecap="round" />
+              <circle cx="13" cy="24" r="8" fill="#fffaf7" stroke="#d997b2" strokeWidth="2" />
+              <circle cx="27" cy="24" r="5" fill="#ffc28f" /><circle cx="38" cy="24" r="3" fill="#ffc28f" />
+            </svg>
+            <span><strong>Body</strong><small>Follows the head’s path.</small></span>
+          </div>
+          <div className="help-object">
+            <svg viewBox="0 0 48 48" className="help-object-art" aria-hidden="true">
+              <circle cx="24" cy="24" r="18" fill="#ffd85e" opacity=".3" />
+              <circle cx="24" cy="24" r="10" fill="#ffe27a" stroke="#dfa400" strokeWidth="2" />
+              <circle cx="24" cy="24" r="4" fill="#fff8d6" />
+            </svg>
+            <span><strong>Tail tip</strong><small>Trails three moves behind and activates receptors.</small></span>
+          </div>
+          <div className="help-object">
+            <svg viewBox="0 0 48 48" className="help-object-art" aria-hidden="true">
+              <circle cx="24" cy="24" r="17" fill="none" stroke="#43a6ff" strokeWidth="4" strokeDasharray="2 5" />
+              <circle cx="24" cy="24" r="3" fill="#43a6ff" />
+            </svg>
+            <span><strong>Receptor</strong><small>Dotted color ring; match it with the tail tip.</small></span>
+          </div>
+          <div className="help-object">
+            <svg viewBox="0 0 48 48" className="help-object-art" aria-hidden="true">
+              <path d="M24 7v34" stroke="#a97bff" strokeWidth="7" strokeLinecap="round" />
+              <circle cx="24" cy="24" r="4" fill="#f8efff" stroke="#a97bff" strokeWidth="2" />
+            </svg>
+            <span><strong>Membrane</strong><small>Matching receptor color opens this gate.</small></span>
+          </div>
+          <div className="help-object">
+            <svg viewBox="0 0 48 48" className="help-object-art" aria-hidden="true">
+              <circle cx="24" cy="24" r="17" fill="#fff7fb" stroke="#e8b3c8" strokeWidth="2" />
+              <circle cx="19" cy="22" r="2" fill="#30203d" /><circle cx="29" cy="22" r="2" fill="#30203d" />
+              <path d="M20 29q4 3 8 0" fill="none" stroke="#30203d" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <span><strong>Egg</strong><small>Reach it as the tail tip lands on the dock.</small></span>
+          </div>
+          <div className="help-object">
+            <svg viewBox="0 0 48 48" className="help-object-art" aria-hidden="true">
+              <circle cx="24" cy="24" r="15" fill="#ffe9a8" stroke="#d79b00" strokeWidth="2" strokeDasharray="3 3" />
+              <circle cx="24" cy="24" r="5" fill="#ffc861" stroke="#d79b00" strokeWidth="2" />
+            </svg>
+            <span><strong>Dock</strong><small>Tail tip must be here when the head enters the egg.</small></span>
+          </div>
+          <div className="help-object">
+            <svg viewBox="0 0 48 48" className="help-object-art" aria-hidden="true">
+              <rect x="7" y="7" width="34" height="34" rx="8" fill="#3a2550" />
+            </svg>
+            <span><strong>Wall</strong><small>Solid block; the head cannot pass through.</small></span>
+          </div>
+          <div className="help-object">
+            <svg viewBox="0 0 48 48" className="help-object-art" aria-hidden="true">
+              <rect x="6" y="6" width="36" height="36" rx="8" fill="#fffdf8" stroke="#ecdcea" strokeWidth="2" />
+            </svg>
+            <span><strong>Open cell</strong><small>Safe floor to plan your route through.</small></span>
+          </div>
+          <div className="help-object">
+            <ZygoteMark className="help-object-art" />
+            <span><strong>Zygote</strong><small>The formed cell shown after a successful dock.</small></span>
+          </div>
+        </div>
+
         <div className="overlay-actions">
           <button className="secondary" onClick={onReplayLessons}>
             Replay the three lessons
@@ -147,7 +234,7 @@ const Tutorial = ({
   const [solved, setSolved] = useState<number | null>(null);
   const puzzle = teachingPuzzles[index] ?? teachingPuzzles[0];
   const last = index === teachingPuzzles.length - 1;
-  const optimal = solve(puzzle).moves.length;
+  const optimal = useMemo(() => solve(puzzle).moves.length, [puzzle]);
 
   const advance = () => {
     if (last) {
@@ -180,32 +267,27 @@ const Tutorial = ({
         onSolved={(moves) => setSolved(moves.length)}
         overlay={
           solved !== null ? (
-            <WinOverlay puzzle={puzzle} length={solved} optimal={optimal} />
+            <WinOverlay
+              puzzle={puzzle}
+              length={solved}
+              optimal={optimal}
+              actionLabel={last ? 'Start the daily chamber' : 'Next lesson'}
+              onAction={advance}
+            />
           ) : null
         }
       />
 
-      <div className="tutorial-actions">
-        {solved !== null ? (
-          <button className="primary" onClick={advance}>
-            {last ? 'Start the daily chamber' : 'Next lesson'}{' '}
-            <span aria-hidden="true">→</span>
-          </button>
-        ) : (
+      {solved === null ? (
+        <div className="tutorial-actions">
           <span className="tutorial-note">
             Solve the chamber to continue. Hint and undo are always free.
           </span>
-        )}
-        {!last ? (
           <button className="skip" onClick={advance}>
-            Skip this lesson
+            {last ? 'Skip the lessons' : 'Skip this lesson'}
           </button>
-        ) : (
-          <button className="skip" onClick={onDone}>
-            Skip the lessons
-          </button>
-        )}
-      </div>
+        </div>
+      ) : null}
     </>
   );
 };
@@ -225,17 +307,15 @@ const initialMovesFor = (
 };
 
 const Daily = ({
-  onHelp,
-  onPractice,
-  onLessons,
+  archiveDate,
+  onArchive,
   onAuth,
 }: {
-  onHelp: () => void;
-  onPractice: () => void;
-  onLessons: () => void;
+  archiveDate: string | null;
+  onArchive: () => void;
   onAuth: (signedIn: boolean) => void;
 }) => {
-  const requestDate = (() => {
+  const requestDate = archiveDate ?? (() => {
     try {
       return new URLSearchParams(window.location.search).get('date');
     } catch {
@@ -252,9 +332,12 @@ const Daily = ({
   const [hintsUsed, setHintsUsed] = useState(0);
   const [refining, setRefining] = useState(false);
   const [resultDismissed, setResultDismissed] = useState(false);
+  const [finishedElapsedMs, setFinishedElapsedMs] = useState(0);
   const revisionRef = useRef(0);
   const savedRef = useRef('[]');
   const solvedMovesRef = useRef<readonly Direction[]>([]);
+  const runStartedAtRef = useRef<number | null>(null);
+  const startPromiseRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -265,12 +348,14 @@ const Daily = ({
         return;
       }
       const init = result.value;
+      startPromiseRef.current = null;
       setState({ kind: 'ready', init });
       onAuth(init.signedIn);
       setCompletion({ kind: 'idle' });
       setConflict(null);
       setRefining(false);
       setResultDismissed(false);
+      setFinishedElapsedMs(0);
       revisionRef.current = init.progress?.revision ?? 0;
 
       const moves = init.progress?.completed
@@ -278,6 +363,10 @@ const Daily = ({
         : initialMovesFor(init, requestDate);
       setInitialMoves(moves);
       setLiveMoves(moves);
+      runStartedAtRef.current = moves.length > 0 ? performance.now() : null;
+      if (moves.length > 0 && init.saveable && init.date && !init.progress?.completed) {
+        startPromiseRef.current = postAttemptStart(init.date);
+      }
       savedRef.current = JSON.stringify(moves);
       setSessionKey((key) => key + 1);
     });
@@ -286,7 +375,10 @@ const Daily = ({
 
   const init = state.kind === 'ready' ? state.init : null;
   const puzzle = init?.puzzle ?? null;
-  const optimal = puzzle ? solve(puzzle).moves.length : 0;
+  const optimal = useMemo(
+    () => (puzzle ? solve(puzzle).moves.length : 0),
+    [puzzle]
+  );
   const completedFromServer =
     !refining && init?.progress?.completed === true;
   const displayLength =
@@ -331,6 +423,10 @@ const Daily = ({
 
   const submitCompletion = async (moves: readonly Direction[]) => {
     if (!init || !init.saveable || !init.date) return;
+    if (!startPromiseRef.current) {
+      startPromiseRef.current = postAttemptStart(init.date);
+    }
+    await startPromiseRef.current;
     setCompletion({ kind: 'saving', length: moves.length });
     const result = await postComplete({ date: init.date, moves });
     if (result.kind === 'ok') {
@@ -350,6 +446,10 @@ const Daily = ({
 
   const handleSolved = (moves: readonly Direction[]) => {
     solvedMovesRef.current = moves;
+    const elapsed = runStartedAtRef.current === null
+      ? 0
+      : Math.max(0, Math.round(performance.now() - runStartedAtRef.current));
+    setFinishedElapsedMs(elapsed);
     if (!init) return;
     if (!init.saveable) {
       const reason = init.mode === 'archive' ? 'archive' : init.mode === 'preview' ? 'preview' : 'guest';
@@ -381,6 +481,9 @@ const Daily = ({
   const refine = () => {
     if (!init) return;
     setRefining(true);
+    runStartedAtRef.current = performance.now();
+    startPromiseRef.current = null;
+    setFinishedElapsedMs(0);
     setHintsUsed(0);
     setCompletion({ kind: 'idle' });
     setResultDismissed(false);
@@ -419,8 +522,8 @@ const Daily = ({
           The daily calendar has no approved chamber for this date yet. Nothing
           was generated in its place.
         </p>
-        <button className="secondary" onClick={onPractice}>
-          Practice chambers
+        <button className="secondary" onClick={onArchive}>
+          <ArchiveIcon /> Browse the archive
         </button>
       </section>
     );
@@ -472,14 +575,8 @@ const Daily = ({
             ) : null}
           </div>
           <div className="game-tools">
-            <button className="link-button" onClick={onHelp}>
-              How to play
-            </button>
-            <button className="link-button" onClick={onLessons}>
-              Lessons
-            </button>
-            <button className="link-button" onClick={onPractice}>
-              Practice
+            <button className="link-button archive-trigger" onClick={onArchive}>
+              <ArchiveIcon /> Archive
             </button>
           </div>
         </div>
@@ -493,7 +590,9 @@ const Daily = ({
       </section>
 
       <h1 className="game-title">{currentPuzzle.title}</h1>
-      <p className="objective">{currentPuzzle.objective}</p>
+      {currentPuzzle.objective ? (
+        <p className="objective">{currentPuzzle.objective}</p>
+      ) : null}
       {saveState === 'error' ? (
         <p className="save-error" role="status">
           Progress is saved on this device only right now.
@@ -529,7 +628,15 @@ const Daily = ({
         locked={completedFromServer || resultVisible}
         allowHint={false}
         showOptimal={false}
-        onMovesChange={setLiveMoves}
+        onMovesChange={(moves) => {
+          setLiveMoves(moves);
+          if (moves.length > 0 && runStartedAtRef.current === null) {
+            runStartedAtRef.current = performance.now();
+          }
+          if (moves.length > 0 && current.saveable && current.date && !startPromiseRef.current) {
+            startPromiseRef.current = postAttemptStart(current.date);
+          }
+        }}
         onHintsUsed={setHintsUsed}
         onSolved={handleSolved}
       />
@@ -544,8 +651,18 @@ const Daily = ({
           <ResultCard
             puzzle={currentPuzzle}
             length={resultLength}
+            elapsedMs={completion.kind === 'verified'
+              ? completion.data.elapsedMs
+              : completedFromServer
+                ? current.progress?.elapsedMs ?? 0
+                : finishedElapsedMs}
             optimal={optimal}
             streak={streak}
+            flair={completion.kind === 'verified'
+              ? completion.data.flair
+              : completedFromServer
+                ? current.progress?.flair ?? null
+                : null}
             hintsUsed={hintsUsed}
             community={community}
             status={status}
@@ -560,7 +677,6 @@ const Daily = ({
             postUrl={current.postUrl}
             onRetry={() => void submitCompletion(solvedMovesRef.current)}
             onRefine={refine}
-            onPractice={onPractice}
             onClose={() => setResultDismissed(true)}
           />
         </div>
@@ -589,75 +705,25 @@ const Daily = ({
   );
 };
 
-const Practice = ({
+const Archive = ({
   onBack,
-  onHelp,
+  onSelect,
 }: {
   onBack: () => void;
-  onHelp: () => void;
+  onSelect: (date: string) => void;
 }) => {
-  const [boards, setBoards] = useState<readonly ContentPuzzle[] | null>(null);
+  const [entries, setEntries] = useState<readonly ArchiveEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [solved, setSolved] = useState<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetchPractice().then((result) => {
+    void fetchArchive().then((result) => {
       if (controller.signal.aborted) return;
-      if (result.kind === 'ok') setBoards(result.boards);
+      if (result.kind === 'ok') setEntries(result.archive.entries);
       else setError(result.message);
     });
     return () => controller.abort();
   }, []);
-
-  const puzzle = selected !== null ? boards?.[selected] ?? null : null;
-
-  if (puzzle) {
-    const optimal = solve(puzzle).moves.length;
-    return (
-      <>
-        <button className="back-bar" onClick={onBack}>
-          <BackIcon /> Back to today’s chamber
-        </button>
-        <section className="lesson">
-          <div className="lesson-meta">
-            <span>PRACTICE</span>
-            <span className="lesson-meta-lesson">
-              {boards && selected !== null ? `${selected + 1} / ${boards.length}` : ''}
-            </span>
-          </div>
-          <h1>{puzzle.title}</h1>
-          <p className="objective">{puzzle.objective}</p>
-        </section>
-        <Chamber
-          key={puzzle.id}
-          puzzle={puzzle}
-          onSolved={(moves) => setSolved(moves.length)}
-          overlay={
-            solved !== null ? (
-              <WinOverlay puzzle={puzzle} length={solved} optimal={optimal} />
-            ) : null
-          }
-        />
-        <div className="tutorial-actions">
-          {solved !== null ? (
-            <>
-              <p className="practice-result">
-                Formed in {solved} moves. Practice results are never saved.
-              </p>
-              <button className="primary" onClick={() => { setSelected(null); setSolved(null); }}>
-                Another chamber
-              </button>
-            </>
-          ) : null}
-        </div>
-        <button className="link-button practice-help" onClick={onHelp}>
-          How to play
-        </button>
-      </>
-    );
-  }
 
   return (
     <>
@@ -666,40 +732,40 @@ const Practice = ({
       </button>
       <section className="lesson">
         <div className="lesson-meta">
-          <span>PRACTICE</span>
-          <span className="lesson-meta-lesson">NO SCORE · NO STREAK</span>
+          <span>PAST DAILY CHAMBERS</span>
+          <span className="lesson-meta-lesson">PRACTICE ONLY · NO STREAK</span>
         </div>
-        <h1>Practice chambers</h1>
+        <h1>Daily archive</h1>
         <p className="objective">
-          Four extra chambers. Each one isolates a single membrane, so you can
-          practise the tip timing without a long route. They never affect the
-          daily calendar.
+          Replay earlier days and compare their difficulty. Archive runs do not
+          change your daily result or streak.
         </p>
       </section>
 
       {error ? <p className="banner banner-warn">{error}</p> : null}
 
-      {boards ? (
-        <ul className="practice-list">
-          {boards.map((board, index) => (
-            <li key={board.id}>
-              <button
-                className="practice-item"
-                onClick={() => {
-                  setSelected(index);
-                  setSolved(null);
-                }}
-              >
-                <span>{board.title}</span>
-                <span className="practice-difficulty">
-                  {board.difficulty} · {solve(board).moves.length} shortest
+      {entries && entries.length > 0 ? (
+        <ul className="archive-list">
+          {entries.map((entry) => (
+            <li key={entry.date}>
+              <button className="archive-item" onClick={() => onSelect(entry.date)}>
+                <span className="archive-day">Day {entry.dayNumber}</span>
+                <span className="archive-name">
+                  <strong>{entry.title}</strong>
+                  <small>{formatDateLabel(entry.date)}</small>
                 </span>
+                <span className={`archive-difficulty is-${entry.difficulty}`}>
+                  {entry.difficulty}
+                </span>
+                <ArrowIcon className="archive-arrow" />
               </button>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="state-card">Loading practice chambers…</p>
+      ) : entries ? (
+        <p className="state-card">No past chambers yet. Check back tomorrow.</p>
+      ) : error ? null : (
+        <p className="state-card">Loading the archive…</p>
       )}
     </>
   );
@@ -707,10 +773,11 @@ const Practice = ({
 
 export const App = () => {
   // The chamber is the first thing on screen. The lessons stay one tap away and
-  // remain the place a new player is pointed to from How to play.
+  // the archive keeps released daily chambers available for replay.
   const [stage, setStage] = useState<Stage>('daily');
   const [helpOpen, setHelpOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [archiveDate, setArchiveDate] = useState<string | null>(null);
 
   const finishTutorial = () => {
     markTutorialSeen();
@@ -732,14 +799,48 @@ export const App = () => {
       ) : null}
       {stage === 'daily' ? (
         <Daily
-          onHelp={() => setHelpOpen(true)}
-          onPractice={() => setStage('practice')}
-          onLessons={() => setStage('tutorial')}
+          archiveDate={archiveDate}
+          onArchive={() => {
+            setArchiveDate(null);
+            setStage('archive');
+          }}
           onAuth={setSignedIn}
         />
       ) : null}
-      {stage === 'practice' ? (
-        <Practice onBack={() => setStage('daily')} onHelp={() => setHelpOpen(true)} />
+      {stage === 'archive' ? (
+        <Archive
+          onBack={() => {
+            setArchiveDate(null);
+            setStage('daily');
+          }}
+          onSelect={(date) => {
+            setArchiveDate(date);
+            setStage('daily');
+          }}
+        />
+      ) : null}
+
+      {stage !== 'tutorial' && !helpOpen ? (
+        <div className="game-shortcuts" aria-label="Game help shortcuts">
+          <button
+            type="button"
+            className="shortcut-button shortcut-help"
+            onClick={() => setHelpOpen(true)}
+            aria-label="How to play"
+            title="How to play"
+          >
+            <HelpIcon />
+          </button>
+          <button
+            type="button"
+            className="shortcut-button shortcut-lessons"
+            onClick={() => setStage('tutorial')}
+            aria-label="Lessons"
+            title="Lessons"
+          >
+            <LessonsIcon />
+          </button>
+        </div>
       ) : null}
 
       {helpOpen ? (

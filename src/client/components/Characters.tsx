@@ -55,10 +55,23 @@ export const BodySegment = ({
 );
 
 /** The tail tip: the key. It glows while it stands on a receptor. */
-export const TailTip = ({ x, y, ready }: { x: number; y: number; ready: boolean }) => (
+export const TailTip = ({
+  x,
+  y,
+  ready,
+  markerColor,
+  targeted = false,
+}: {
+  x: number;
+  y: number;
+  ready: boolean;
+  markerColor?: string;
+  targeted?: boolean;
+}) => (
   <g
     transform={`translate(${x} ${y})`}
-    className={ready ? 'tail-tip is-ready' : 'tail-tip'}
+    className={`tail-tip${ready ? ' is-ready' : ''}${targeted ? ' is-targeted' : ''}`}
+    style={markerColor ? { color: markerColor } : undefined}
   >
     <circle r={ready ? 23 : 14} className="tip-glow" />
     <circle r={5.5} className="tail-tip-shell" />

@@ -1,15 +1,18 @@
 import type {
+  ArchiveEntry,
+  ArchiveResponse,
   ApiErrorResponse,
   CompleteRequest,
   CompleteResponse,
   ConflictResponse,
   DeleteResponse,
   InitResponse,
+  LeaderboardEntry,
+  LeaderboardResponse,
   ProgressRequest,
   ProgressResponse,
   ProgressState,
 } from '../../shared/api';
-import type { ContentPuzzle } from '../../shared/puzzle';
 
 export type InitResult =
   | { kind: 'ok'; value: InitResponse }
@@ -51,17 +54,13 @@ const readJson = async (response: Response): Promise<unknown> => {
   }
 };
 
-const isContentPuzzle = (value: unknown): value is ContentPuzzle =>
+const isArchiveEntry = (value: unknown): value is ArchiveEntry =>
   isObject(value) &&
-  typeof value.id === 'string' &&
+  typeof value.date === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value.date) &&
+  typeof value.dayNumber === 'number' &&
   typeof value.title === 'string' &&
-  typeof value.width === 'number' &&
-  typeof value.height === 'number' &&
-  Array.isArray(value.walls) &&
-  Array.isArray(value.body) &&
-  Array.isArray(value.receptors) &&
-  Array.isArray(value.membranes) &&
-  isObject(value.goal);
+  (value.difficulty === 'easy' || value.difficulty === 'medium' || value.difficulty === 'hard');
 
 const errorMessage = (value: unknown): string =>
   isApiError(value) ? value.message : 'The server did not accept the request.';
@@ -119,6 +118,18 @@ export const postProgress = async (
   }
 };
 
+export const postAttemptStart = async (date: string): Promise<void> => {
+  try {
+    await fetch('/api/start', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ date }),
+    });
+  } catch {
+    // Completion remains replay-verified; the server falls back to its receipt time.
+  }
+};
+
 export const postComplete = async (
   body: CompleteRequest
 ): Promise<CompleteResult> => {
@@ -146,21 +157,61 @@ export const postComplete = async (
   }
 };
 
-export const fetchPractice = async (): Promise<
-  { kind: 'ok'; boards: readonly ContentPuzzle[] } | { kind: 'error'; message: string }
+export const fetchLeaderboard = async (
+  date: string
+): Promise<LeaderboardResponse> => {
+  try {
+    const response = await fetch(`/api/leaderboard?date=${encodeURIComponent(date)}`);
+    const value: unknown = await readJson(response);
+    if (
+      response.ok &&
+      isObject(value) &&
+      value.type === 'leaderboard' &&
+      Array.isArray(value.entries)
+    ) {
+      const entries = value.entries.filter((entry): entry is LeaderboardEntry =>
+        isObject(entry) &&
+        typeof entry.rank === 'number' &&
+        typeof entry.username === 'string' &&
+        typeof entry.moves === 'number' &&
+        typeof entry.elapsedMs === 'number' &&
+        (typeof entry.flair === 'string' || entry.flair === null)
+      );
+      const yourEntry = value.yourEntry;
+      return {
+        type: 'leaderboard',
+        entries,
+        yourEntry: isObject(yourEntry) &&
+          typeof yourEntry.rank === 'number' &&
+          typeof yourEntry.username === 'string' &&
+          typeof yourEntry.moves === 'number' &&
+          typeof yourEntry.elapsedMs === 'number' &&
+          (typeof yourEntry.flair === 'string' || yourEntry.flair === null)
+          ? yourEntry as LeaderboardEntry
+          : null,
+      };
+    }
+  } catch {
+    // The result sheet keeps working if leaderboard data is unavailable.
+  }
+  return { type: 'leaderboard', entries: [], yourEntry: null };
+};
+
+export const fetchArchive = async (): Promise<
+  { kind: 'ok'; archive: ArchiveResponse } | { kind: 'error'; message: string }
 > => {
   try {
-    const response = await fetch('/api/practice');
+    const response = await fetch('/api/archive');
     const value = await readJson(response);
-    if (response.ok && isObject(value) && Array.isArray(value.boards)) {
-      const boards = value.boards.filter(isContentPuzzle);
-      if (boards.length === value.boards.length) {
-        return { kind: 'ok', boards };
+    if (response.ok && isObject(value) && value.type === 'archive' && Array.isArray(value.entries)) {
+      const entries = value.entries.filter(isArchiveEntry);
+      if (entries.length === value.entries.length) {
+        return { kind: 'ok', archive: { type: 'archive', entries } };
       }
     }
-    return { kind: 'error', message: 'Practice chambers are unavailable.' };
+    return { kind: 'error', message: 'The archive is unavailable.' };
   } catch {
-    return { kind: 'error', message: 'Practice chambers are unavailable.' };
+    return { kind: 'error', message: 'The archive is unavailable.' };
   }
 };
 

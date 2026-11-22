@@ -1,15 +1,15 @@
 import { addDays, parseDateKey } from '../../shared/daily';
 import { ZygoteMark } from './Characters';
 
-const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const DAY_NAMES = [
+  'Sunday',
   'Monday',
   'Tuesday',
   'Wednesday',
   'Thursday',
   'Friday',
   'Saturday',
-  'Sunday',
 ];
 
 type StreakWeekProps = {
@@ -22,10 +22,8 @@ type StreakWeekProps = {
 };
 
 /**
- * A Monday-to-Sunday row of cells. Days that were finished hold a formed
- * zygote; the rest stay empty. The streak count is anchored to the most recent
- * finished day, so yesterday's streak still fills the right cells before
- * today's chamber is solved.
+ * A seven-day slice of the player's streak. Each slice begins on the weekday
+ * their streak began, so later slices keep the same weekday alignment.
  */
 export const StreakWeek = ({
   today,
@@ -38,16 +36,20 @@ export const StreakWeek = ({
   const date = today ? parseDateKey(today) : null;
   if (!today || !date) return null;
 
-  const mondayOffset = (date.getUTCDay() + 6) % 7;
-  const monday = addDays(today, -mondayOffset);
-  const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
-
-  const played = new Set<string>();
-  if (completedToday) played.add(today);
+  const streakLength = Math.min(streak, 30);
   const anchor = completedToday ? today : addDays(today, -1);
-  for (let index = 0; index < Math.min(streak, 30); index += 1) {
-    played.add(addDays(anchor, -index));
-  }
+  const streakStart = streakLength > 0
+    ? addDays(anchor, 1 - streakLength)
+    : today;
+  const streakWeekOffset = streakLength > 0
+    ? Math.floor((streakLength - 1) / 7) * 7
+    : 0;
+  const weekStart = addDays(streakStart, streakWeekOffset);
+  const days = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
+  const played = new Set(
+    days.filter((day) => day >= streakStart && day <= anchor)
+  );
+  if (completedToday && days.includes(today)) played.add(today);
 
   const formedThisWeek = days.filter((day) => played.has(day)).length;
 
@@ -57,9 +59,10 @@ export const StreakWeek = ({
         className ? ` ${className}` : ''
       }`}
       role="img"
-      aria-label={`${streak}-day streak. ${formedThisWeek} of 7 days formed this week.`}
+      aria-label={`${streak}-day streak. ${formedThisWeek} of 7 days formed in this streak week.`}
     >
-      {days.map((day, index) => {
+      {days.map((day) => {
+        const weekday = parseDateKey(day)?.getUTCDay() ?? 0;
         const done = played.has(day);
         const isToday = day === today;
         const future = day > today;
@@ -67,9 +70,9 @@ export const StreakWeek = ({
           <span
             key={day}
             className="week-day"
-            title={`${DAY_NAMES[index]} ${day}${done ? ' — zygote formed' : ''}`}
+            title={`${DAY_NAMES[weekday]} ${day}${done ? ' — zygote formed' : ''}`}
           >
-            <span className="week-dow">{DAY_LABELS[index]}</span>
+            <span className="week-dow">{DAY_LABELS[weekday]}</span>
             <span
               className={`week-cell${done ? ' is-played' : ''}${
                 isToday ? ' is-today' : ''

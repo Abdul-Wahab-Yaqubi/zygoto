@@ -8,7 +8,7 @@
  */
 import type { ContentPuzzle } from '../../shared/puzzle';
 
-export const CONTENT_HASH = 'a43b7db91c202406';
+export const CONTENT_HASH = '4512944349712e34';
 
 export const dailyBoards: readonly ContentPuzzle[] = [
   {
@@ -122,23 +122,15 @@ export const dailyBoards: readonly ContentPuzzle[] = [
   },
   {
     "id": "daily-02",
-    "title": "The Long Thread",
-    "objective": "Three membranes, one tip. Cross each gate while the tip waits on its receptor, then dock at the egg.",
+    "title": "The Gauntlet",
+    "objective": "",
     "lesson": "Daily chamber",
     "width": 8,
     "height": 7,
     "walls": [
       {
-        "x": 2,
-        "y": 1
-      },
-      {
         "x": 3,
         "y": 1
-      },
-      {
-        "x": 6,
-        "y": 5
       },
       {
         "x": 5,
@@ -154,23 +146,19 @@ export const dailyBoards: readonly ContentPuzzle[] = [
       },
       {
         "x": 4,
-        "y": 4
-      },
-      {
-        "x": 4,
         "y": 2
-      },
-      {
-        "x": 6,
-        "y": 3
-      },
-      {
-        "x": 4,
-        "y": 1
       },
       {
         "x": 4,
         "y": 5
+      },
+      {
+        "x": 1,
+        "y": 2
+      },
+      {
+        "x": 0,
+        "y": 2
       }
     ],
     "body": [
@@ -262,12 +250,12 @@ export const dailyBoards: readonly ContentPuzzle[] = [
     },
     "difficulty": "hard",
     "tags": [
-      "deep",
       "three membranes",
-      "long route"
+      "route planning",
+      "trial chamber"
     ],
     "rulesVersion": 1,
-    "boardRevision": 2
+    "boardRevision": 3
   },
   {
     "id": "daily-03",

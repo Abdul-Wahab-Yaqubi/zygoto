@@ -1,8 +1,4 @@
 import { context, reddit, redis } from '@devvit/web/server';
-import { CONTENT_VERSION, RULES_VERSION } from '../../shared/puzzle';
-import { dayNumber, formatDateLabel, todayKey } from '../../shared/daily';
-import { CONTENT_HASH } from '../content/puzzles';
-import { boardForDate } from './daily';
 
 export type EnsureStatus =
   | 'ready'
@@ -17,135 +13,40 @@ export type EnsureResult = {
   message: string;
 };
 
+const POST_KEY = 'launch:post:v2';
+const LOCK_KEY = 'launch:post:v2:lock';
 const LOCK_SECONDS = 10 * 60;
-const DAILY_TTL_SECONDS = 90 * 24 * 60 * 60;
 
-const dailyKey = (date: string) => `daily:${date}`;
-const lockKey = (date: string) => `daily:${date}:lock`;
-const stampKey = (date: string) => `daily:${date}:stamp`;
-
-const readDaily = async (date: string) =>
-  redis.hGetAll(dailyKey(date));
-
-/** Identifies the content build that the post should be talking about. */
-const contentStamp = (): string => `v${CONTENT_VERSION}.${CONTENT_HASH}`;
+const readLaunch = async () => redis.hGetAll(POST_KEY);
 
 /**
- * A post cannot have its title edited after submission, so a content update is
- * announced as a comment on the daily thread. This runs at most once per
- * content build and is safe to retry: the stamp is written only after Reddit
- * accepts the comment, and a short lock prevents duplicate comments.
+ * Creates the single launch post for Zygot Drift. Retry-safe: the record is
+ * reserved before Reddit is called and a short lock prevents duplicates.
  */
-const announceContentUpdate = async (
-  date: string,
-  postId: string,
-  record: Record<string, string>
-): Promise<boolean> => {
-  const stamp = contentStamp();
-  if (record.contentStamp === stamp) return false;
-  const board = boardForDate(date);
-  if (!board) return false;
-
-  const token = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  const acquired = await redis.set(stampKey(date), token, {
-    nx: true,
-    expiration: new Date(Date.now() + LOCK_SECONDS * 1000),
-  });
-  if (!acquired) return false;
-
-  try {
-    const text = [
-      `**Chamber update — content ${stamp}**`,
-      '',
-      `Today’s board is **${board.title}** (${board.width}×${board.height}, ${
-        board.membranes.length
-      } membranes, ${board.difficulty}).`,
-      '',
-      '- Receptors and membranes are identified by colour only: red, blue and purple.',
-      '- The tail tip glows in the colour of its active receptor, and open membranes animate apart.',
-      '- A refused wall move flashes the wall and sends a short orbit of particles around the sperm’s head.',
-      '- The matching receptor pulses and the tail tip changes to its colour when a membrane blocks the head.',
-      '- Arrow keys, **WASD**, swipe, tap and the Font Awesome direction pad all move the head.',
-      '',
-      'The rules and daily route records are unchanged. Undo stays free.',
-    ].join('\n');
-    await reddit.submitComment({
-      id: postId as `t3_${string}`,
-      text,
-      runAs: 'APP',
-    });
-    await redis.hSet(dailyKey(date), { contentStamp: stamp });
-    return true;
-  } catch (error) {
-    console.error(`content update comment failed for ${date}`, error);
-    return false;
-  } finally {
-    await redis.del(stampKey(date));
-  }
-};
-
-/**
- * Retry-safe daily post orchestration.
- *
- * The date record is reserved before Reddit is called. If creation fails after
- * the post may already exist, the day is marked `review` instead of posting
- * again: a duplicate daily post is worse than a moderator-visible recovery.
- */
-export const ensureDailyPost = async (
-  date: string = todayKey()
-): Promise<EnsureResult> => {
-  const record = await readDaily(date);
-  const status = record.status;
-
-  if (status === 'ready' && record.postId) {
-    const announced = await announceContentUpdate(date, record.postId, record);
+export const ensureLaunchPost = async (): Promise<EnsureResult> => {
+  const record = await readLaunch();
+  if (record.status === 'ready' && record.postId) {
     return {
       status: 'ready',
       postId: record.postId,
-      message: announced
-        ? `Today’s post exists and now carries a content ${contentStamp()} update note.`
-        : 'Today’s post already exists.',
-    };
-  }
-  if (status === 'suppressed') {
-    return {
-      status: 'unavailable',
-      postId: null,
-      message: 'This day’s post was deliberately removed; it will not be recreated.',
-    };
-  }
-  const updatedAt = Number(record.updatedAt ?? 0);
-  if (status === 'creating' && Date.now() - updatedAt < LOCK_SECONDS * 1000) {
-    return {
-      status: 'pending',
-      postId: null,
-      message: 'A post is being created right now. Try again in a minute.',
-    };
-  }
-  if (status === 'creating' || status === 'review') {
-    await redis.hSet(dailyKey(date), {
-      status: 'review',
-      updatedAt: String(Date.now()),
-    });
-    return {
-      status: 'review',
-      postId: null,
-      message:
-        'An earlier creation did not return a result. Check the subreddit for today’s post before retrying; this day is flagged for review.',
+      message: 'The Zygot Drift post already exists.',
     };
   }
 
-  const board = boardForDate(date);
-  if (!board) {
+  const updatedAt = Number(record.updatedAt ?? 0);
+  if (
+    record.status === 'creating' &&
+    Date.now() - updatedAt < LOCK_SECONDS * 1000
+  ) {
     return {
-      status: 'unavailable',
+      status: 'pending',
       postId: null,
-      message: 'No approved chamber is assigned to this date.',
+      message: 'A launch post is being created right now. Try again shortly.',
     };
   }
 
   const token = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  const acquired = await redis.set(lockKey(date), token, {
+  const acquired = await redis.set(LOCK_KEY, token, {
     nx: true,
     expiration: new Date(Date.now() + LOCK_SECONDS * 1000),
   });
@@ -158,60 +59,59 @@ export const ensureDailyPost = async (
   }
 
   try {
-    const recheck = await readDaily(date);
+    const recheck = await readLaunch();
     if (recheck.status === 'ready' && recheck.postId) {
       return {
         status: 'ready',
         postId: recheck.postId,
-        message: 'Today’s post already exists.',
+        message: 'The Zygot Drift post already exists.',
       };
     }
 
-    await redis.hSet(dailyKey(date), {
+    await redis.hSet(POST_KEY, {
       status: 'creating',
       token,
       updatedAt: String(Date.now()),
-      puzzleId: board.id,
     });
 
-    const number = dayNumber(date);
-    const label = formatDateLabel(date);
     const post = await reddit.submitCustomPost({
       subredditName: context.subredditName,
-      title: `Doesn't this game look familiar - Day ${number ?? '?'}`,
+      title: 'Zygot Drift — the current pulls you down',
       styles: {
-        backgroundColor: '#fff6eaff',
-        backgroundColorDark: '#17121fff',
+        backgroundColor: '#041d2bff',
+        backgroundColorDark: '#041d2bff',
       },
       postData: {
-        date,
-        puzzleId: board.id,
-        rulesVersion: RULES_VERSION,
-        contentVersion: CONTENT_VERSION,
+        game: 'zygot-drift',
+        version: 1,
+        chambers: 3,
       },
       textFallback: {
-        text: `Zygot Former · ${label}. Open this post on Reddit to play the daily chamber.`,
+        text: [
+          '**Zygot Drift** — a tiny cell. A hungry current. Three chambers.',
+          '',
+          'Eat every protein to wake the egg. Each one makes you longer. The current pulls you down, so every length you gain is also a bridge you have to carry.',
+          '',
+          'Open this post on Reddit to play.',
+        ].join('\n'),
       },
     });
 
-    await redis.hSet(dailyKey(date), {
+    await redis.hSet(POST_KEY, {
       status: 'ready',
       postId: post.id,
       updatedAt: String(Date.now()),
-      contentStamp: contentStamp(),
     });
-    await redis.expire(dailyKey(date), DAILY_TTL_SECONDS);
-    await redis.hSet(`post:${post.id}`, { date, puzzleId: board.id });
-    await redis.expire(`post:${post.id}`, DAILY_TTL_SECONDS);
+    await redis.hSet(`post:${post.id}`, { game: 'zygot-drift' });
 
     return {
       status: 'created',
       postId: post.id,
-      message: `Created day ${number ?? '?'} (${label}).`,
+      message: `Created the Zygot Drift launch post (${post.id}).`,
     };
   } catch (error) {
-    console.error(`daily post creation failed for ${date}`, error);
-    await redis.hSet(dailyKey(date), {
+    console.error('launch post creation failed', error);
+    await redis.hSet(POST_KEY, {
       status: 'review',
       updatedAt: String(Date.now()),
       error: error instanceof Error ? error.message : 'unknown error',
@@ -220,9 +120,9 @@ export const ensureDailyPost = async (
       status: 'review',
       postId: null,
       message:
-        'Post creation failed or its result was lost. Check the subreddit before retrying; the day is flagged for review.',
+        'Post creation failed or its result was lost. Check the subreddit before retrying.',
     };
   } finally {
-    await redis.del(lockKey(date));
+    await redis.del(LOCK_KEY);
   }
 };

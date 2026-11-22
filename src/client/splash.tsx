@@ -1,98 +1,77 @@
-import './index.css';
-import './fun.css';
-import { useEffect, useState } from 'react';
 import { requestExpandedMode } from '@devvit/web/client';
+import type { MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { InitResponse } from '../shared/api';
-import { ArrowIcon } from './components/Icons';
-import { ZygoteMark } from './components/Characters';
-import { fetchInit } from './lib/requests';
+import { initialState } from '../shared/drift/engine';
+import { driftLevels } from '../shared/drift/levels';
+import { DriftBoard } from './drift/Board';
+import './drift/drift.css';
 
-type SplashState =
-  | { kind: 'loading' }
-  | { kind: 'error' }
-  | { kind: 'ready'; init: InitResponse };
+const first = driftLevels[0];
+const preview = initialState(first);
 
-export const Splash = () => {
-  const [state, setState] = useState<SplashState>({ kind: 'loading' });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void fetchInit(null, controller.signal).then((result) => {
-      if (result.kind === 'ok') setState({ kind: 'ready', init: result.value });
-      else if (result.message !== 'aborted') setState({ kind: 'error' });
-    });
-    return () => controller.abort();
-  }, []);
-
-  const isLocal =
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1';
-
-  const init = state.kind === 'ready' ? state.init : null;
-  const completed = init?.progress?.completed === true;
-  const hasSavedRoute = (init?.progress?.moves.length ?? 0) > 0 && !completed;
-  const ctaLabel = completed
-    ? 'See today’s result'
-    : hasSavedRoute
-      ? `Continue day ${init?.dayNumber ?? ''}`.trim()
-      : init?.dayNumber
-        ? `Play day ${init.dayNumber}`
-        : 'Play today’s chamber';
-
-  return (
-    <main className="splash">
-      <div className="splash-shell">
-        <header className="splash-topbar">
-          <div className="splash-brand">
-            <ZygoteMark className="splash-logo" />
-            <span className="splash-brand-name">Zygot Former</span>
-          </div>
-        </header>
-
-        <section className="splash-hero">
-          <img
-            className="splash-hero-image"
-            src="./art/sperm-egg-clay.jpg"
-            alt="A playful clay sperm and egg, the two characters at the heart of the puzzle."
-          />
-          <div className="splash-hero-wash" aria-hidden="true" />
-          <div className="splash-copy">
-            <h1>
-              <span>You did it once</span>
-              <br />
-              <em>Can you do it again?</em>
-            </h1>
-            <p className="splash-description">
-              Guide the sperm to the egg, and form a zygote.
-            </p>
-
-            {isLocal ? (
-              <a className="primary splash-play" href="./game.html">
-                {ctaLabel} <ArrowIcon />
-              </a>
-            ) : (
-              <button
-                className="primary splash-play"
-                onClick={(event) =>
-                  void requestExpandedMode(event.nativeEvent, 'game')
-                }
-              >
-                {ctaLabel} <ArrowIcon />
-              </button>
-            )}
-
-            <div className="splash-under-cta">
-              <span>No biology knowledge needed</span>
-              {init && init.streak > 0 ? (
-                <span className="splash-streak">✦ {init.streak}-day streak</span>
-              ) : null}
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
-  );
+const openGame = (event: MouseEvent<HTMLButtonElement>) => {
+  void requestExpandedMode(event.nativeEvent, 'game');
 };
+
+const isLocal =
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1';
+
+const Splash = () => (
+  <main className="drift-splash">
+    <div className="drift-aurora" aria-hidden="true">
+      <span className="drift-bloom drift-bloom-a" />
+      <span className="drift-bloom drift-bloom-b" />
+      <span className="drift-bloom drift-bloom-c" />
+      <span className="drift-ray drift-ray-a" />
+      <span className="drift-ray drift-ray-b" />
+      <span className="drift-grain" />
+    </div>
+
+    <section className="drift-splash-copy">
+      <div className="drift-splash-brand">
+        <span className="drift-mark" aria-hidden="true">
+          <span />
+        </span>
+        <span className="drift-splash-wordmark">Zygot Drift</span>
+      </div>
+      <h1>
+        The current
+        <em>pulls you down.</em>
+      </h1>
+      <p className="drift-splash-lede">
+        Eat every protein. Grow longer. Bridge the channel and wake the egg.
+        One wrong turn is always undoable.
+      </p>
+      {isLocal ? (
+        <a className="drift-splash-cta" href="./game.html">
+          Enter the current →
+        </a>
+      ) : (
+        <button className="drift-splash-cta" onClick={openGame}>
+          Enter the current →
+        </button>
+      )}
+      <div className="drift-splash-meta">
+        <span>3 chambers</span>
+        <span>Swipe / arrows</span>
+        <span>No timer</span>
+      </div>
+    </section>
+
+    <div className="drift-splash-visual" aria-hidden="true">
+      <div className="drift-splash-board">
+        <DriftBoard
+          level={first}
+          body={preview.body}
+          fruits={preview.fruits}
+          dead={null}
+          won={false}
+          direction="right"
+        />
+      </div>
+    </div>
+  </main>
+);
 
 createRoot(document.getElementById('root')!).render(<Splash />);

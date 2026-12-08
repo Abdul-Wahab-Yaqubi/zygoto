@@ -1,0 +1,14 @@
+body.snakebird-game-active {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+body.snakebird-game-active .lvl-menu-outer-container {
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+}
+body.snakebird-game-active .zygoto-game-actions button {
+  touch-action: manipulation;
+}
+body.snakebird-game-active .sb-toast {
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px);
+}

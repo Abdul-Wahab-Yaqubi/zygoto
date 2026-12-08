@@ -4,3 +4,4 @@ dist
 .env
 tools/e2e/tmp
 archive/
+site/

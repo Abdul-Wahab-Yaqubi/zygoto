@@ -4,10 +4,10 @@ import { levelFromAscii } from './engine.ts';
 export const driftLevels: [DriftLevel, ...DriftLevel[]] = [
   levelFromAscii(
     {
-      id: 'current-01',
-      title: 'First Current',
-      subtitle: 'Two proteins. One wide channel.',
-      hint: 'Eat both proteins before you try the channel. A longer body can bridge it.',
+      id: 'tissue-01',
+      title: 'First Crossing',
+      subtitle: 'Two proteins and one wide channel.',
+      hint: 'Collect both proteins before crossing. Your longer tail can bridge the gap.',
     },
     [
       '.........',
@@ -23,10 +23,10 @@ export const driftLevels: [DriftLevel, ...DriftLevel[]] = [
   ),
   levelFromAscii(
     {
-      id: 'current-02',
-      title: 'The Long Ledge',
-      subtitle: 'A spike channel and a high shelf.',
-      hint: 'The channel is too wide at the start. Eat first, then bridge it without touching the spikes.',
+      id: 'tissue-02',
+      title: 'Acid Below',
+      subtitle: 'A narrow passage over glowing acid.',
+      hint: 'Grow before crossing. Keep your body above the acid and climb the far wall to the ovum.',
     },
     [
       '.........',
@@ -42,7 +42,7 @@ export const driftLevels: [DriftLevel, ...DriftLevel[]] = [
   ),
   levelFromAscii(
     {
-      id: 'current-03',
+      id: 'tissue-03',
       title: 'The Fold',
       subtitle: 'Climb the wall, then fold over the shelf.',
       hint: 'Reach the right wall first. From there, climb until your head is above the shelf, then step across.',
@@ -56,6 +56,44 @@ export const driftLevels: [DriftLevel, ...DriftLevel[]] = [
       'ooH......',
       '###...###',
       '.........',
+      '.........',
+    ]
+  ),
+  levelFromAscii(
+    {
+      id: 'tissue-04',
+      title: 'Second Bank',
+      subtitle: 'A protein waits beyond the acid.',
+      hint: 'The first proteins are enough to bridge the gap. Reach the far ledge before collecting the last one.',
+    },
+    [
+      '.........',
+      '........X',
+      '.........',
+      '......@..',
+      '..@......',
+      'ooH......',
+      '###...###',
+      '...^^^...',
+      '.........',
+    ]
+  ),
+  levelFromAscii(
+    {
+      id: 'tissue-05',
+      title: 'The Ovum Gate',
+      subtitle: 'Three proteins. One last crossing.',
+      hint: 'Use the lower ledge to gather length. Your tail can hold you over the acid while you climb to the egg.',
+    },
+    [
+      '.........',
+      '........X',
+      '.........',
+      '..@......',
+      '..@....@.',
+      'ooH......',
+      '###...###',
+      '###^^^###',
       '.........',
     ]
   ),

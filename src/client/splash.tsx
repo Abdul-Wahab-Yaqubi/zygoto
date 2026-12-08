@@ -1,76 +1,45 @@
 import { requestExpandedMode } from '@devvit/web/client';
+import { Play } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
-import { initialState } from '../shared/drift/engine';
-import { driftLevels } from '../shared/drift/levels';
-import { DriftBoard } from './drift/Board';
-import './drift/drift.css';
+import './snakebird-splash.css';
+import zygotoLogoMarkup from '../../public/zygoto.svg?raw';
 
-const first = driftLevels[0];
-const preview = initialState(first);
+const zygotoLogoPath = zygotoLogoMarkup.match(/<path\b[^>]*\bd="([^"]+)"/)![1];
 
-const openGame = (event: MouseEvent<HTMLButtonElement>) => {
-  void requestExpandedMode(event.nativeEvent, 'game');
+const openGame = (event: MouseEvent<HTMLAnchorElement>) => {
+  if (!('devvit' in globalThis)) return;
+
+  event.preventDefault();
+  requestExpandedMode(event.nativeEvent, 'game');
 };
 
-const isLocal =
-  window.location.hostname === 'localhost' ||
-  window.location.hostname === '127.0.0.1';
-
-const Splash = () => (
-  <main className="drift-splash">
-    <div className="drift-aurora" aria-hidden="true">
-      <span className="drift-bloom drift-bloom-a" />
-      <span className="drift-bloom drift-bloom-b" />
-      <span className="drift-bloom drift-bloom-c" />
-      <span className="drift-ray drift-ray-a" />
-      <span className="drift-ray drift-ray-b" />
-      <span className="drift-grain" />
-    </div>
-
-    <section className="drift-splash-copy">
-      <div className="drift-splash-brand">
-        <span className="drift-mark" aria-hidden="true">
-          <span />
-        </span>
-        <span className="drift-splash-wordmark">Zygot Drift</span>
+export const Splash = () => (
+  <main className="snakebird-splash">
+    <picture>
+      <source media="(max-width: 600px)" srcSet="/art/zygoto-mobile-hero.png" />
+      <img
+        className="snakebird-hero"
+        src="/art/reddit-daily-hero.png"
+        alt="A sperm swimming toward a smiling ovum"
+      />
+    </picture>
+    <div className="snakebird-splash-scrim" aria-hidden="true" />
+    <header className="snakebird-splash-header">
+      <div className="zygoto-logo-title">
+        <svg
+          className="zygoto-logo"
+          viewBox="0 0 446.22 164.999"
+          role="img"
+          aria-label="Zygoto"
+        >
+          <path d={zygotoLogoPath} fill="#fff8ef" />
+        </svg>
       </div>
-      <h1>
-        The current
-        <em>pulls you down.</em>
-      </h1>
-      <p className="drift-splash-lede">
-        Eat every protein. Grow longer. Bridge the channel and wake the egg.
-        One wrong turn is always undoable.
-      </p>
-      {isLocal ? (
-        <a className="drift-splash-cta" href="./game.html">
-          Enter the current →
-        </a>
-      ) : (
-        <button className="drift-splash-cta" onClick={openGame}>
-          Enter the current →
-        </button>
-      )}
-      <div className="drift-splash-meta">
-        <span>3 chambers</span>
-        <span>Swipe / arrows</span>
-        <span>No timer</span>
-      </div>
-    </section>
-
-    <div className="drift-splash-visual" aria-hidden="true">
-      <div className="drift-splash-board">
-        <DriftBoard
-          level={first}
-          body={preview.body}
-          fruits={preview.fruits}
-          dead={null}
-          won={false}
-          direction="right"
-        />
-      </div>
-    </div>
+      <a className="snakebird-play" href="/game.html" onClick={openGame}>
+        Play <Play className="snakebird-play-icon" aria-hidden="true" strokeWidth={2.4} />
+      </a>
+    </header>
   </main>
 );
 

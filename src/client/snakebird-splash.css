@@ -1,0 +1,152 @@
+:root {
+  --ui-red: #ba3f4c;
+  --ui-red-shadow: #96313a;
+  --ui-red-dark: #72233d;
+  --ui-cream: #fff8ef;
+}
+
+@font-face {
+  font-family: 'Fredoka';
+  src: url('/fonts/fredoka-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  color: var(--ui-cream);
+  background: var(--ui-red-dark);
+  font-family: 'Fredoka', 'Trebuchet MS', sans-serif;
+  font-weight: 600;
+}
+button { font: inherit; }
+
+.snakebird-splash {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #a51f2d;
+}
+
+.snakebird-hero {
+  position: absolute;
+  z-index: -3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+
+.snakebird-splash-scrim {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(74, 5, 19, .5), rgba(74, 5, 19, .12) 30%, transparent 55%);
+  pointer-events: none;
+}
+
+.snakebird-splash-header {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 24px);
+}
+
+.zygoto-logo-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  line-height: 0;
+}
+
+.zygoto-logo {
+  display: block;
+  width: clamp(150px, 28vw, 250px);
+  height: auto;
+  filter: drop-shadow(0 3px 0 rgba(92, 13, 28, .3));
+}
+
+.snakebird-play {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 0 23px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--ui-cream);
+  text-decoration: none;
+  text-shadow: 0 2px 0 #a9580f;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+  font-size: clamp(15px, 2.5vw, 18px);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.snakebird-play::before,
+.snakebird-play::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.snakebird-play::before {
+  z-index: -2;
+  background: #c85b12;
+  transform: translateY(6px) rotate(-1.6deg);
+  transition: transform 120ms ease;
+}
+
+.snakebird-play::after {
+  z-index: -1;
+  background: #ff8a1f;
+}
+
+.snakebird-play:focus-visible { outline: 3px solid var(--ui-cream); outline-offset: 5px; }
+.snakebird-play:hover { transform: translateY(-1px); }
+.snakebird-play:hover::before { transform: translateY(7px) rotate(-1.6deg); }
+.snakebird-play:active { transform: translateY(4px); }
+.snakebird-play:active::before { transform: translateY(2px) rotate(-1deg); }
+.snakebird-play-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--ui-red);
+  stroke-width: 2.6;
+  transform: rotate(-8deg);
+}
+
+@media (max-width: 600px) {
+  .snakebird-hero { object-position: center center; }
+  .snakebird-splash-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .snakebird-play { align-self: flex-start; }
+}
+
+@media (max-width: 420px) {
+  .snakebird-splash-header { gap: 10px; }
+  .zygoto-logo { width: 145px; }
+  .snakebird-play { min-height: 44px; padding: 0 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snakebird-play, .snakebird-play::before { transition: none; }
+}

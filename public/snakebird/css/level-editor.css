@@ -1,0 +1,240 @@
+.lvl-edit-inner-container {
+  text-align: center;
+}
+
+.lvl-edit-row {
+  display: block;
+  padding: 0em;
+  margin: 0em;
+}
+
+.lvl-edit-board-pm-container {
+  display: block;
+  white-space: nowrap;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.lvl-edit-square {
+  display: inline-block;
+  vertical-align: top;
+  padding: 0em;
+  margin: 0em;
+  background-color: rgba(255, 255, 255, 0);
+  border-bottom: 1px dashed var(--ui-red-dark);
+  border-right: 1px dashed var(--ui-red-dark);
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.lvl-edit-square:hover {
+  background-color: rgba(255, 248, 239, 0.34);
+}
+
+.lvl-edit-square:first-child {
+  border-left: 1px dashed var(--ui-red-dark);
+}
+
+.lvl-edit-row:first-child .lvl-edit-square {
+  border-top: 1px dashed var(--ui-red-dark);
+}
+
+.lvl-edit-board-container {
+  position: relative;
+  vertical-align: top;
+}
+
+.lvl-edit-board {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  z-index: 18;
+}
+
+.lvl-edit-canvas {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  z-index: 17;
+}
+
+.lvl-edit-bg-canvas {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  z-index: 16;
+}
+
+.lvl-edit-pm {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-cream);
+  text-shadow: none;
+}
+
+.lvl-edit-pm::before,
+.lvl-edit-pm::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.lvl-edit-pm::before {
+  z-index: -2;
+  background: var(--ui-red-shadow);
+  transform: translateY(4px) rotate(-1.6deg);
+}
+
+.lvl-edit-pm::after {
+  z-index: -1;
+  background: var(--ui-red);
+}
+
+.lvl-edit-pm.left { border-top-right-radius: 0em; border-bottom-right-radius: 0em; }
+.lvl-edit-pm.right { border-top-left-radius: 0em; border-bottom-left-radius: 0em; }
+.lvl-edit-pm.top { border-bottom-left-radius: 0em; border-bottom-right-radius: 0em; }
+.lvl-edit-pm.bottom { border-top-left-radius: 0em; border-top-right-radius: 0em; }
+
+.lvl-edit-pm div.inner {
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  border-radius: 0.5em;
+  background-color: rgba(255, 248, 239, 0);
+  transition: background-color 120ms ease;
+}
+
+.lvl-edit-pm div.inner:hover {
+  background-color: rgba(255, 248, 239, 0.2);
+}
+
+.lvl-edit-pm.left, .lvl-edit-pm.right {
+  vertical-align: top;
+  display: inline-block;
+}
+
+.lvl-edit-pm.left .lvl-edit-pm-inner, .lvl-edit-pm.right .lvl-edit-pm-inner {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.lvl-edit-pm.top, .lvl-edit-pm.bottom {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.lvl-edit-pm.left div.inner, .lvl-edit-pm.right div.inner {
+  height: 50%;
+  padding-left: 1em;
+  padding-right: 1em;
+}
+
+.lvl-edit-pm.left div.inner span, .lvl-edit-pm.right div.inner span,
+.lvl-edit-pm .lucide-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+
+.lvl-edit-pm.top div.inner, .lvl-edit-pm.bottom div.inner {
+  vertical-align: top;
+  display: inline-block;
+  width: 50%;
+  padding-top: 0.5em;
+  padding-bottom: 0.5em;
+}
+
+.lvl-edit-menu-outer, .lvl-edit-color-outer {
+  display: inline-block;
+  border: 2px solid var(--ui-red-bright);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--ui-red-light), var(--ui-red));
+  box-shadow: 0 5px 0 var(--ui-red-shadow), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  color: var(--ui-cream);
+  text-shadow: 0 2px 0 var(--ui-red-dark);
+  margin-bottom: 2em;
+}
+
+.lvl-edit-menu-inner, .lvl-edit-color-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.lvl-edit-menu-btn {
+  --button-radius: 10px;
+  min-height: 0;
+  margin: 0.25em;
+  padding: 0.55em 1.3em;
+  font-size: 0.9em;
+  border-radius: var(--button-radius);
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  background-color: rgba(255, 248, 239, 0);
+  padding-left: 2em;
+  padding-right: 2em;
+  padding-top: 0.5em;
+  padding-bottom: 0.5em;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.lvl-edit-menu-btn.disabled::after {
+  background: rgba(110, 92, 98, 1);
+}
+
+.lvl-edit-menu-btn.disabled::before {
+  background: rgba(74, 55, 61, 1);
+}
+
+.lvl-edit-menu-btn.disabled {
+  cursor: default;
+}
+
+.lvl-edit-menu-btn .lucide-icon {
+  display: block;
+  width: 1.5em;
+  height: 1.5em;
+  margin: 0 auto 0.5em;
+  font-size: 1.5em;
+}
+
+.lvl-edit-menu-btn:not(.disabled):hover {
+  background-color: rgba(255, 248, 239, 0.2);
+}
+
+.lvl-edit-color-btn {
+  border-radius: 0.5em;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  background-clip: border-box;
+  border: 0.125em solid rgba(255, 248, 239, 0);
+  padding-left: 2em;
+  padding-right: 2em;
+  padding-top: 0.5em;
+  padding-bottom: 0.5em;
+  cursor: pointer;
+}
+
+.lvl-edit-color-btn.selected {
+  border: 0.125em solid var(--ui-red-dark);
+  text-shadow: 0 0.1em 0 var(--ui-red-dark);
+}
+
+.lvl-edit-color-btn:hover {
+  border: 0.125em solid var(--ui-red-bright);
+}

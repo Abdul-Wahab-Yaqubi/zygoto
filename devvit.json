@@ -7,10 +7,18 @@
       "default": {
         "inline": true,
         "height": "tall",
-        "entry": "splash.html"
+        "entry": "splash.html",
+        "styles": {
+          "backgroundColor": "#72233dff",
+          "backgroundColorDark": "#72233dff"
+        }
       },
       "game": {
-        "entry": "game.html"
+        "entry": "game.html",
+        "styles": {
+          "backgroundColor": "#72233dff",
+          "backgroundColorDark": "#72233dff"
+        }
       }
     }
   },
@@ -21,14 +29,14 @@
   "menu": {
     "items": [
       {
-        "label": "Ensure Zygot Drift post",
-        "description": "Create the launch post if it is missing",
+        "label": "Ensure Zygoto post",
+        "description": "Create today's post and remove the earlier one",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/ensure-launch"
       },
       {
-        "label": "Zygot Drift post status",
+        "label": "Zygoto post status",
         "description": "Show the launch post state",
         "location": "subreddit",
         "forUserType": "moderator",
@@ -45,6 +53,6 @@
     "build": "vite build"
   },
   "dev": {
-    "subreddit": "zygotformer_dev"
+    "subreddit": "zygoto"
   }
 }

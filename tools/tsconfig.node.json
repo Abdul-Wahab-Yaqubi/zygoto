@@ -10,7 +10,8 @@
     "../tests/**/*",
     "../tools/validate-puzzles.ts",
     "../src/shared/**/*",
-    "../src/server/content/**/*"
+    "../src/server/content/**/*",
+    "../src/server/raw.d.ts"
   ],
   "exclude": []
 }

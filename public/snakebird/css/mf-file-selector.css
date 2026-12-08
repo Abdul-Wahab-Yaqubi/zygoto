@@ -1,0 +1,103 @@
+.mf-file-selector-container {
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.mf-file-selector-head {
+  text-align: center;
+  color: var(--ui-cream);
+}
+
+.mf-file-selector {
+  
+}
+
+.mf-drag-drop {
+  border: 2px solid var(--ui-red-bright);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--ui-red-light), var(--ui-red));
+  box-shadow: 0 5px 0 var(--ui-red-shadow), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  color: var(--ui-cream);
+  text-shadow: 0 2px 0 var(--ui-red-dark);
+  padding: 0.25em;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.mf-drag-drop div {
+  min-width: 20em;
+  text-align: center;
+  padding-top: 2.5em;
+  padding-bottom: 2.5em;
+  border-radius: 1em;
+  padding-left: 0.5em;
+  padding-right: 0.5em;
+  border: 0.25em dashed rgba(255, 248, 239, 0);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.mf-drag-drop.mf-drag-drop-hover div {
+  border-color: var(--ui-cream);
+  background-color: rgba(255, 248, 239, 0.12);
+}
+
+.mf-file-selector span {
+  color: var(--ui-cream);
+}
+
+.mf-file-selector label {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.55em 1.4em;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-cream);
+  text-shadow: none;
+  margin-right: 0.5em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.mf-file-selector label::before,
+.mf-file-selector label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.mf-file-selector label::before {
+  z-index: -2;
+  background: var(--ui-red-shadow);
+  transform: translateY(6px) rotate(-1.6deg);
+  transition: transform 120ms ease;
+}
+
+.mf-file-selector label::after {
+  z-index: -1;
+  background: var(--ui-red);
+}
+
+.mf-file-selector label:hover, .mf-file-selector label:focus {
+  transform: translateY(-1px);
+}
+
+.mf-file-selector label:hover::before, .mf-file-selector label:focus::before {
+  transform: translateY(7px) rotate(-1.6deg);
+}
+
+.mf-file-selector label:active {
+  transform: translateY(4px);
+}
+
+.mf-file-selector label:active::before {
+  transform: translateY(2px) rotate(-1deg);
+}

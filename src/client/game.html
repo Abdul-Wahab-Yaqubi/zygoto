@@ -1,17 +1,74 @@
 <!doctype html>
-<html lang="en" class="h-full">
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#041d2b" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Zygot Drift — Ride the current</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#72233d" />
+    <title>Zygoto</title>
+    <link rel="icon" type="image/svg+xml" href="/zygoto-logo.svg" />
+    <style>html,body{margin:0;background:#72233d}</style>
+    <link rel="stylesheet" href="/snakebird/css/font.css" />
+    <link rel="stylesheet" href="/snakebird/css/level-editor.css" />
+    <link rel="stylesheet" href="/snakebird/css/level-selector.css" />
+    <link rel="stylesheet" href="/snakebird/css/mf-file-selector.css" />
+    <link rel="stylesheet" href="/snakebird/css/mobile-controls.css" />
+    <link rel="stylesheet" href="/snakebird/css/zygoto-daily.css" />
+
+    <script src="/snakebird/js/icons.js"></script>
+    <script src="/snakebird/js/levels/std_lvls.js"></script>
+    <script src="/snakebird/js/ds.js"></script>
+    <script src="/snakebird/js/GameState.js"></script>
+    <script src="/snakebird/js/gameTransition.js"></script>
+    <script src="/snakebird/js/GameSolver.js"></script>
+    <script src="/snakebird/js/zygoto-solver.js"></script>
+    <script src="/snakebird/js/zygoto-puzzle-data.js"></script>
+    <script src="/snakebird/js/graphics/draw-utils.js"></script>
+    <script src="/snakebird/js/graphics/bezier.js"></script>
+    <script src="/snakebird/js/graphics/text.js"></script>
+    <script src="/snakebird/js/graphics/button.js"></script>
+    <script src="/snakebird/js/graphics/spikes.js"></script>
+    <script src="/snakebird/js/graphics/obstacle.js"></script>
+    <script src="/snakebird/js/graphics/cloud.js"></script>
+    <script src="/snakebird/js/graphics/target.js"></script>
+    <script src="/snakebird/js/graphics/portal.js"></script>
+    <script src="/snakebird/js/graphics/fruit.js"></script>
+    <script src="/snakebird/js/graphics/portation-utils.js"></script>
+    <script src="/snakebird/js/graphics/block-utils.js"></script>
+    <script src="/snakebird/js/graphics/block.js"></script>
+    <script src="/snakebird/js/graphics/snake.js"></script>
+    <script src="/snakebird/js/graphics/mountain.js"></script>
+    <script src="/snakebird/js/GameDrawer.js"></script>
+    <script src="/snakebird/js/GameBoard.js"></script>
+    <script src="/snakebird/js/LocalStorageHelper.js"></script>
+    <script src="/snakebird/js/level-editor-utils.js"></script>
+    <script src="/snakebird/js/LevelEditor.js"></script>
+    <script src="/snakebird/js/LevelSelector.js"></script>
+    <script src="/snakebird/js/zygoto-daily.js"></script>
+    <script src="/snakebird/js/ZygotoCreator.js"></script>
+    <script src="/snakebird/js/ZygotoApp.js"></script>
+    <script src="/snakebird/bootstrap.js" defer></script>
   </head>
-  <body class="h-full">
-    <div id="root" class="h-full"></div>
-    <script type="module" src="game.tsx"></script>
+  <body style="margin:0;background:#72233d">
+    <div
+      id="zygoto-boot"
+      aria-hidden="true"
+      style="position:fixed;inset:0;z-index:2147483647;background:#72233d;transition:opacity 200ms ease"
+    ></div>
+    <script>
+      (function () {
+        var boot = document.getElementById('zygoto-boot');
+        function hide() {
+          if (!boot) return;
+          var node = boot;
+          boot = null;
+          node.style.opacity = '0';
+          setTimeout(function () {
+            if (node.parentNode) node.parentNode.removeChild(node);
+          }, 220);
+        }
+        window.addEventListener('load', hide);
+        setTimeout(hide, 6000);
+      })();
+    </script>
   </body>
 </html>

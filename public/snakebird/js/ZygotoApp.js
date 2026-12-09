@@ -680,7 +680,6 @@ class ZygotoApp {
     hintBanner.setAttribute('role', 'status');
     hintBanner.setAttribute('aria-live', 'polite');
     this.hintBanner = hintBanner;
-    this.parent.appendChild(hintBanner);
 
     const actions = this.el('div', 'zygoto-game-actions');
     actions.setAttribute('role', 'group');
@@ -691,7 +690,8 @@ class ZygotoApp {
     const redo = this.button('Redo', 'redo', 'zygoto-game-action zygoto-game-redo', () => this.board?.redo());
     redo.title = 'Redo the last undone move';
     redo.setAttribute('aria-label', 'Redo the last undone move');
-    actions.append(undo, redo);
+    // The banner sits between Undo and Redo so it never covers the board.
+    actions.append(undo, hintBanner, redo);
     this.parent.appendChild(actions);
 
     if (typeof resetOvumWake === 'function') resetOvumWake();

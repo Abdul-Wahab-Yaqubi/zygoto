@@ -17,11 +17,15 @@ const openGame = (event: MouseEvent<HTMLAnchorElement>) => {
 export const Splash = () => (
   <main className="snakebird-splash">
     <picture>
-      <source media="(max-width: 600px)" srcSet="/art/zygoto-mobile-hero.png" />
+      <source media="(max-width: 600px)" srcSet="/art/zygoto-mobile-hero.webp" type="image/webp" />
       <img
         className="snakebird-hero"
-        src="/art/reddit-daily-hero.png"
+        src="/art/reddit-daily-hero.webp"
         alt="A sperm swimming toward a smiling ovum"
+        width={1400}
+        height={1017}
+        decoding="async"
+        fetchPriority="high"
       />
     </picture>
     <div className="snakebird-splash-scrim" aria-hidden="true" />

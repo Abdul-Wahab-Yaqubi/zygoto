@@ -14,7 +14,7 @@ const MIN_SIZE = [300, 200];
 const BODY_BACKGROUND_COLOR = '#f78898';
 const BODY_BACKGROUND_IMAGE_OPACITY = 0.5;
 const bodyBackgroundImage = new Image();
-bodyBackgroundImage.src = new URL('../../art/zygoto_background.svg', document.currentScript.src).href;
+bodyBackgroundImage.src = new URL('../../art/zygoto_background.webp', document.currentScript.src).href;
 
 /**
  * The duration of the start animation in milliseconds

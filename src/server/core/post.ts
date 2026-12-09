@@ -25,6 +25,12 @@ const POST_TITLE_PREFIX = 'Zygoto - You have already played this game - Day #';
 
 const readLaunch = async () => redis.hGetAll(POST_KEY);
 
+/** The id of the current daily post, if it exists. */
+export const getLaunchPostId = async (): Promise<string | null> => {
+  const record = await readLaunch();
+  return record.postId ?? null;
+};
+
 const titleForDay = (day: number) => `${POST_TITLE_PREFIX}${day}`;
 
 /**

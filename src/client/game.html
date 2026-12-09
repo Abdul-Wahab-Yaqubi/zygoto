@@ -6,7 +6,12 @@
     <meta name="theme-color" content="#72233d" />
     <title>Zygoto</title>
     <link rel="icon" type="image/svg+xml" href="/zygoto-logo.svg" />
-    <style>html,body{margin:0;background:#72233d}</style>
+    <link rel="preload" as="image" href="/art/zygoto_background.webp" fetchpriority="high" />
+    <style>
+      html,body{margin:0;background:#72233d}
+      #zygoto-boot{animation:zygotoBootFade 200ms ease 5s forwards}
+      @keyframes zygotoBootFade{to{opacity:0;visibility:hidden}}
+    </style>
     <link rel="stylesheet" href="/snakebird/css/font.css" />
     <link rel="stylesheet" href="/snakebird/css/level-editor.css" />
     <link rel="stylesheet" href="/snakebird/css/level-selector.css" />
@@ -54,21 +59,6 @@
       aria-hidden="true"
       style="position:fixed;inset:0;z-index:2147483647;background:#72233d;transition:opacity 200ms ease"
     ></div>
-    <script>
-      (function () {
-        var boot = document.getElementById('zygoto-boot');
-        function hide() {
-          if (!boot) return;
-          var node = boot;
-          boot = null;
-          node.style.opacity = '0';
-          setTimeout(function () {
-            if (node.parentNode) node.parentNode.removeChild(node);
-          }, 220);
-        }
-        window.addEventListener('load', hide);
-        setTimeout(hide, 6000);
-      })();
-    </script>
+    <script src="/snakebird/js/boot-overlay.js"></script>
   </body>
 </html>
